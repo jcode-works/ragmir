@@ -51,6 +51,8 @@ export type {
 } from "./ocr.js"
 export { configurePdfOcr, extractPdfPage, extractPdfPages, inspectPdfOcr } from "./ocr.js"
 export type { PackageManager, RagmirCommand } from "./package-manager.js"
+// The deprecated kbCommand and ragmirCommand aliases stay public until the next major release.
+// noinspection JSDeprecatedSymbols
 export { detectPackageManager, kbCommand, ragmirCommand, rgrCommand } from "./package-manager.js"
 export { previewChunks } from "./preview.js"
 export { expandCitation, knowledgeAudit, search, searchReport } from "./query.js"

@@ -30,7 +30,7 @@ export function runtimeInfo(): RuntimeInfo {
   }
 }
 
-function resolvedLanceDbNative(requireFrom: NodeRequire): RuntimePackageVersion | null {
+function resolvedLanceDbNative(requireFrom: NodeJS.Require): RuntimePackageVersion | null {
   for (const packageName of lanceDbNativeCandidates()) {
     const resolved = resolvedPackage(requireFrom, packageName)
     if (resolved) {
@@ -49,7 +49,7 @@ function lanceDbNativeCandidates(): string[] {
 }
 
 function resolvedPackage(
-  requireFrom: NodeRequire,
+  requireFrom: NodeJS.Require,
   packageName: string,
 ): RuntimePackageVersion | null {
   const entry = resolvePackageEntry(requireFrom, packageName)
@@ -81,7 +81,7 @@ function resolvedPackage(
   }
 }
 
-function resolvePackageEntry(requireFrom: NodeRequire, packageName: string): string | null {
+function resolvePackageEntry(requireFrom: NodeJS.Require, packageName: string): string | null {
   try {
     return requireFrom.resolve(packageName)
   } catch {

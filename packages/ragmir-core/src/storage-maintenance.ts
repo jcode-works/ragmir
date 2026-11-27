@@ -208,12 +208,7 @@ export async function maintainOpenStorageTable(
           if (!plannedActions.includes("refresh-full-text-index")) {
             plannedActions.push("refresh-full-text-index")
           }
-          const coverage = await fullTextIndexCoverage(table, before.totalRows)
-          if (!coverage.complete) {
-            throw new Error(
-              `Position-free FTS rebuild left ${coverage.unindexedRows} unindexed row(s).`,
-            )
-          }
+          assertCompleteFullTextIndex(await fullTextIndexCoverage(table, before.totalRows))
           optimizeStats = await table.optimize(optimizeOptions)
           optimized = true
           completedActions.push("compact-fragments", "prune-old-versions")
@@ -335,6 +330,12 @@ function isPositionalFtsCompactionError(error: unknown): boolean {
     detail.includes("exceeds length of values") &&
     detail.includes("logical/list.rs")
   )
+}
+
+function assertCompleteFullTextIndex(coverage: StorageMaintenanceReport["fullTextIndex"]): void {
+  if (!coverage.complete) {
+    throw new Error(`Position-free FTS rebuild left ${coverage.unindexedRows} unindexed row(s).`)
+  }
 }
 
 async function fullTextIndexCoverage(

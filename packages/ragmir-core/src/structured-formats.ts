@@ -177,7 +177,7 @@ function plainRtf(value: string): string {
   return multilineText(
     value
       .replace(/\{\\\*[^{}]*\}/gu, " ")
-      .replace(/\\par[d]?\b/gu, "\n")
+      .replace(/\\pard?\b/gu, "\n")
       .replace(/\\'[0-9a-fA-F]{2}/gu, " ")
       .replace(/\\[a-zA-Z]+-?\d* ?/gu, " ")
       .replace(/[{}]/gu, " "),

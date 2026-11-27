@@ -1293,7 +1293,7 @@ function hasAgentHelper(input: McpHelperGuideInput, agent: AgentTarget): boolean
 }
 
 function installAgentCommandExample(command: string, agents: string): string {
-  return command.replace(/--agents [^\s]+/u, `--agents ${agents}`)
+  return command.replace(/--agents \S+/u, `--agents ${agents}`)
 }
 
 interface AgentKitReadmeInput {

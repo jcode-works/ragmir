@@ -732,7 +732,7 @@ function xmlBlocks(xml: string, localName: string): string[] {
 
 /** Rich text runs and cached cell values of a chart element. */
 function xmlTextValues(xml: string): string[] {
-  return [...xml.matchAll(/<(?:\w+:)?(?:t|v)>([^<]*)<\/(?:\w+:)?(?:t|v)>/gu)]
+  return [...xml.matchAll(/<(?:\w+:)?[tv]>([^<]*)<\/(?:\w+:)?[tv]>/gu)]
     .map((match) => decodeXmlEntities(match[1] ?? "").trim())
     .filter(Boolean)
 }
@@ -1089,7 +1089,8 @@ function spreadsheetCellToText(value: unknown): string {
   return JSON.stringify(value)
 }
 
-function spreadsheetColumnName(column: number): string {
+/** The spreadsheet column letters of a 1-based column number: 1 is A, 27 is AA. */
+export function spreadsheetColumnName(column: number): string {
   let current = column
   let name = ""
   while (current > 0) {
@@ -1124,7 +1125,7 @@ function xmlToText(xml: string): string {
 
 function stripRtf(input: string): string {
   return input
-    .replace(/\\par[d]?/gu, "\n")
+    .replace(/\\pard?/gu, "\n")
     .replace(/\\'[0-9a-fA-F]{2}/gu, " ")
     .replace(/\\[a-zA-Z]+-?\d* ?/gu, " ")
     .replace(/[{}]/gu, " ")
@@ -1369,7 +1370,7 @@ function isPdfTextItem(value: unknown): value is { str: string; hasEOL?: boolean
 }
 
 function normalizePdfPageText(text: string): string {
-  return normalizeText(text).replace(/([\p{L}\p{N}])-\n([\p{Ll}])/gu, "$1$2")
+  return normalizeText(text).replace(/([\p{L}\p{N}])-\n(\p{Ll})/gu, "$1$2")
 }
 
 function joinPdfPages(pageTexts: string[]): {

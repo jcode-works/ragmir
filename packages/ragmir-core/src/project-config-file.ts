@@ -16,6 +16,8 @@ export interface ProjectConfigMutation<T> {
 }
 
 const writeQueues = new Map<string, Promise<void>>()
+/** The settled promise an empty write queue starts from. */
+const IDLE_QUEUE: Promise<void> = Promise.resolve()
 
 export async function readProjectConfigObject(
   location: ProjectConfigLocation,
@@ -36,7 +38,7 @@ export async function mutateProjectConfig<T>(
     current: Record<string, unknown>,
   ) => ProjectConfigMutation<T> | Promise<ProjectConfigMutation<T>>,
 ): Promise<T> {
-  const previous = writeQueues.get(location.configPath) ?? Promise.resolve()
+  const previous = writeQueues.get(location.configPath) ?? IDLE_QUEUE
   const operation = previous
     .catch(() => undefined)
     .then(async () => {

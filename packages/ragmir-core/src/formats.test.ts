@@ -10,7 +10,9 @@ import { initProject } from "./init.js"
 import { parseFile } from "./parsing.js"
 import { search } from "./query.js"
 import { testConfig } from "./test-support/config.js"
-import type { ParsedDocument, SourceFile } from "./types.js"
+import { sectionLabels, sectionText } from "./test-support/sections.js"
+import { sourceFile } from "./test-support/source-file.js"
+import type { ParsedDocument } from "./types.js"
 
 const tempDirs: string[] = []
 
@@ -170,8 +172,8 @@ describe("mail and saved pages", () => {
         "Content-Type: text/html",
         "Content-Transfer-Encoding: quoted-printable",
         "",
-        "<html><body><h2>Escalation</h2><p>Page the on-call engineer after 15 minu=",
-        "tes.</p></body></html>",
+        '<html lang=3D"en"><body><h2>Escalation</h2><p>Page the on-call engineer af=',
+        "ter 15 minutes.</p></body></html>",
         "------MultipartBoundary",
         "Content-Type: image/png",
         "Content-Transfer-Encoding: base64",
@@ -450,6 +452,8 @@ describe("whiteboards and design files", () => {
   })
 
   it("reads XMind 8 maps and reports unreadable ones", async () => {
+    // The xlink: prefix declared on <xmap-content> is used by the topic fragment joined after it.
+    // noinspection XmlUnusedNamespaceDeclaration
     const legacy = await parseFixture(
       "roadmap.xmind",
       Buffer.from(
@@ -725,7 +729,7 @@ describe("API collections and data exports", () => {
                 status: 200,
                 content: {
                   mimeType: "text/html",
-                  text: "<html><body><p>Returns are accepted within 30 days.</p></body></html>",
+                  text: '<html lang="en"><body><p>Returns are accepted within 30 days.</p></body></html>',
                 },
               },
             },
@@ -1558,29 +1562,4 @@ async function parseFixture(name: string, content: string | Buffer): Promise<Par
   const filePath = path.join(root, name)
   await writeFile(filePath, content)
   return parseFile(sourceFile(root, filePath))
-}
-
-function sourceFile(root: string, absolutePath: string): SourceFile {
-  return {
-    absolutePath,
-    relativePath: path.relative(root, absolutePath),
-    source: path.basename(absolutePath),
-    extension: path.extname(absolutePath).toLowerCase(),
-    bytes: 0,
-    mtimeMs: 0,
-    checksum: "test",
-  }
-}
-
-function sectionLabels(parsed: ParsedDocument): string[] {
-  return (parsed.regions ?? []).map((region) => region.location.label ?? "")
-}
-
-function sectionText(parsed: ParsedDocument, label: string): string {
-  const region = parsed.regions?.find((entry) => entry.location.label === label)
-  if (!region) {
-    throw new Error(`Missing section ${label}: ${sectionLabels(parsed).join(", ")}`)
-  }
-  expect(region.location.kind).toBe("section")
-  return parsed.text.slice(region.charStart, region.charEnd)
 }

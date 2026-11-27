@@ -2,6 +2,8 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
+// The deprecated aliases are imported on purpose: the test below keeps them working.
+// noinspection JSDeprecatedSymbols
 import {
   detectPackageManager,
   isGlobalInstall,
@@ -114,7 +116,9 @@ describe("package manager detection", () => {
   })
 
   it("keeps existing command helpers as compatibility aliases", () => {
+    // noinspection JSDeprecatedSymbols
     expect(ragmirCommand).toBe(rgrCommand)
+    // noinspection JSDeprecatedSymbols
     expect(kbCommand).toBe(rgrCommand)
   })
 })

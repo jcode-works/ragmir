@@ -43,8 +43,7 @@ describe("PDF OCR onboarding", () => {
     "should detect Tesseract with Poppler and configure the project command",
     async () => {
       const root = await createTempRoot("ragmir-ocr-config-")
-      const binDir = await createFakeTools(root, { tesseract: true, pdftoppm: true })
-      process.env.PATH = binDir
+      process.env.PATH = await createFakeTools(root, { tesseract: true, pdftoppm: true })
       await writeFile(
         path.join(root, "package.json"),
         `${JSON.stringify({
@@ -93,8 +92,7 @@ describe("PDF OCR onboarding", () => {
 
   itWithFakeTools("should extract one PDF page with the local Tesseract pipeline", async () => {
     const root = await createTempRoot("ragmir-ocr-tesseract-")
-    const binDir = await createFakeTools(root, { tesseract: true, pdftoppm: true })
-    process.env.PATH = binDir
+    process.env.PATH = await createFakeTools(root, { tesseract: true, pdftoppm: true })
     const input = path.join(root, "scan.pdf")
     await writeFile(input, "synthetic PDF fixture")
 
@@ -107,12 +105,11 @@ describe("PDF OCR onboarding", () => {
     "should keep an empty OCR payload when the requested page has no text",
     async () => {
       const root = await createTempRoot("ragmir-ocr-tesseract-empty-")
-      const binDir = await createFakeTools(root, {
+      process.env.PATH = await createFakeTools(root, {
         tesseract: true,
         pdftoppm: true,
         emptyTesseractOutput: true,
       })
-      process.env.PATH = binDir
       const input = path.join(root, "scan.pdf")
       await writeFile(input, "synthetic PDF fixture")
 
@@ -189,8 +186,7 @@ describe("PDF OCR onboarding", () => {
 
   itWithFakeTools("should extract one PDF page with OCRmyPDF sidecar output", async () => {
     const root = await createTempRoot("ragmir-ocr-ocrmypdf-")
-    const binDir = await createFakeTools(root, { ocrmypdf: true })
-    process.env.PATH = binDir
+    process.env.PATH = await createFakeTools(root, { ocrmypdf: true })
     const input = path.join(root, "scan.pdf")
     await writeFile(input, "synthetic PDF fixture")
 
@@ -201,8 +197,7 @@ describe("PDF OCR onboarding", () => {
 
   itWithFakeTools("should extract multiple selected pages through one OCRmyPDF batch", async () => {
     const root = await createTempRoot("ragmir-ocr-ocrmypdf-batch-")
-    const binDir = await createFakeTools(root, { ocrmypdf: true })
-    process.env.PATH = binDir
+    process.env.PATH = await createFakeTools(root, { ocrmypdf: true })
     const input = path.join(root, "scan.pdf")
     await writeFile(input, "synthetic PDF fixture")
 

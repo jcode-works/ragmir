@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { compareBenchmarkReports } from "./lib/comparison.mjs"
+import { parseArguments } from "./lib/arguments.mjs"
 
 const options = parseArguments(process.argv.slice(2))
 if (!options.baseline || !options.current) {
@@ -21,21 +22,3 @@ if (result.status !== "pass") {
   process.exitCode = result.status === "fail" ? 1 : 2
 }
 
-function parseArguments(values) {
-  const parsed = {}
-  for (let index = 0; index < values.length; index += 1) {
-    const value = values[index]
-    if (!value?.startsWith("--")) {
-      continue
-    }
-    const key = value.slice(2).replace(/-([a-z])/gu, (_match, letter) => letter.toUpperCase())
-    const next = values[index + 1]
-    if (next === undefined || next.startsWith("--")) {
-      parsed[key] = true
-    } else {
-      parsed[key] = next
-      index += 1
-    }
-  }
-  return parsed
-}

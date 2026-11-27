@@ -1,4 +1,4 @@
-import { fork, execFile } from "node:child_process"
+import { execFile, fork } from "node:child_process"
 import { subscribe, unsubscribe } from "node:diagnostics_channel"
 import { mkdir, mkdtemp, readFile, rm, unlink, writeFile } from "node:fs/promises"
 import os from "node:os"
@@ -14,6 +14,7 @@ import {
   evaluateGoldenQueries,
   search,
 } from "../dist/index.js"
+import { parseArguments } from "./lib/arguments.mjs"
 import { CORPUS_PRESETS, generateCorpus } from "./lib/corpus.mjs"
 import {
   directorySize,
@@ -632,21 +633,3 @@ function normalizeProvider(value) {
   return value
 }
 
-function parseArguments(values) {
-  const parsed = {}
-  for (let index = 0; index < values.length; index += 1) {
-    const value = values[index]
-    if (!value?.startsWith("--")) {
-      continue
-    }
-    const key = value.slice(2).replace(/-([a-z])/gu, (_match, letter) => letter.toUpperCase())
-    const next = values[index + 1]
-    if (next === undefined || next.startsWith("--")) {
-      parsed[key] = true
-    } else {
-      parsed[key] = next
-      index += 1
-    }
-  }
-  return parsed
-}

@@ -2,7 +2,7 @@ import { registerHooks } from "node:module"
 import path from "node:path"
 import { environmentMetadata } from "./lib/metrics.mjs"
 
-const forbidden = /(?:@huggingface\/transformers|onnxruntime|sharp)/iu
+const forbidden = /@huggingface\/transformers|onnxruntime|sharp/iu
 const resolutions = []
 
 registerHooks({

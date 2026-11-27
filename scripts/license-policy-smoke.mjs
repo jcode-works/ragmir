@@ -84,7 +84,7 @@ for (const relativePath of publicPolicyFiles) {
     failures.push(`${relativePath}: missing the AGPL policy`)
   }
   if (
-    /(?:\[!\[MIT\]|MIT-licensed packages|open-source MIT project|under the \[MIT License\])/u.test(
+    /\[!\[MIT\]|MIT-licensed packages|open-source MIT project|under the \[MIT License\]/u.test(
       content,
     )
   ) {

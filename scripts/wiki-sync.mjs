@@ -35,7 +35,7 @@ function repositoryLink(target) {
 }
 
 function wikiLinks(text) {
-  return text.replace(/\]\((\.\.?\/[^)\s]+)\)/g, (_match, target) => {
+  return text.replace(/]\((\.\.?\/[^)\s]+)\)/g, (_match, target) => {
     const [file, anchor] = target.split("#")
     const suffix = anchor ? `#${anchor}` : ""
     if (file.startsWith("./")) {

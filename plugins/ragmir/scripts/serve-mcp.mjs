@@ -36,7 +36,9 @@ const child = spawn(
   },
 )
 
-for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+/** @type {NodeJS.Signals[]} */
+const forwardedSignals = ["SIGINT", "SIGTERM", "SIGHUP"]
+for (const signal of forwardedSignals) {
   process.on(signal, () => {
     child.kill(signal)
   })

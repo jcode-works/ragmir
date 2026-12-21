@@ -60,6 +60,14 @@ export function shareStem(left: string, right: string): boolean {
   )
 }
 
+/**
+ * Whether a dotted word is an abbreviation of single letters, such as "e.g", "i.e", or "a.k.a",
+ * rather than an identifier that a passage must contain.
+ */
+export function isDottedAbbreviation(word: string): boolean {
+  return /^\p{L}(?:\.\p{L})+\.?$/u.test(word)
+}
+
 /** The prefix that every word sharing a stem with this word contains. */
 export function stemPrefix(word: string): string {
   return word.length < MIN_STEM_LENGTH

@@ -7,7 +7,7 @@ section: guide
 setup: agents
 translationKey: "agentic-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["rag-without-vector-database", "case-studies/ragmir-repository", "benchmarks", "mcp-rag-server"]
 ---
 
@@ -47,7 +47,7 @@ El bucle que describe la documentación de Ragmir tiene cinco pasos:
 - **Un contexto acotado.** La búsqueda devuelve tres citas compactas por defecto, dentro de un presupuesto de salida de 32 KB por llamada. Los pasajes que ya se devolvieron en la sesión llegan como breves stubs `seen`, de modo que una segunda búsqueda gasta su presupuesto en evidencia nueva.
 - **Ampliación bajo demanda.** `ragmir_expand` devuelve una cita con sus vecinos, hasta cinco citas a la vez, y un `nextCitation` para leer un documento largo de principio a fin.
 - **Señales que el agente puede usar.** Un resultado vacío significa que la base no tiene evidencia para la pregunta. `weakEvidence` marca un respaldo débil, `sourceStatus` marca un archivo modificado desde la indexación (`ragmir_ingest` actualiza el índice) y un aviso nombra las palabras de la pregunta que ningún pasaje indexado contiene.
-- **Preguntas fuera de tema.** En el repositorio de Ragmir, entre 23 y 28 de cada 30 preguntas fuera de tema no devolvieron nada el 27 de noviembre de 2026 ([benchmarks](/es/benchmarks/)).
+- **Preguntas fuera de tema.** En el repositorio de Ragmir, entre 23 y 27 de cada 30 preguntas fuera de tema no devolvieron nada el 21 de diciembre de 2026 ([benchmarks](/es/benchmarks/)).
 
 Una búsqueda con formulaciones, tal como la envía el agente:
 

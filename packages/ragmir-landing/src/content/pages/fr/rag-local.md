@@ -7,7 +7,7 @@ section: guide
 setup: local
 translationKey: "local-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["self-hosted-rag", "air-gapped-rag", "rag-citations", "local-vs-cloud-rag"]
 ---
 
@@ -181,7 +181,7 @@ Le script ne fait qu’une passe de recherche, et non un agent autonome : adapte
 
 ## RAG local sur CPU, et quand ajouter un modèle
 
-`local-hash` classe d’abord les preuves par mots-clés BM25 et s’exécute sur CPU. Sur le dépôt de Ragmir, sans aucun modèle, il a placé un fichier de réponse dans le top 3 pour 82 % des 89 questions de développeurs. Il l’a fait dans le top 10 pour 99 % ([benchmarks](/fr/benchmarks/), mesurés le 27 novembre 2026). Exécutez `rgr evaluate` sur vos propres questions avant de vous fier à un chiffre.
+`local-hash` classe d’abord les preuves par mots-clés BM25 et s’exécute sur CPU. Sur le dépôt de Ragmir, sans aucun modèle, il a placé un fichier de réponse dans le top 3 pour 84 % des 89 questions de développeurs. Il l’a fait dans le top 10 pour 99 % ([benchmarks](/fr/benchmarks/), mesurés le 21 décembre 2026). Exécutez `rgr evaluate` sur vos propres questions avant de vous fier à un chiffre.
 
 Ajoutez un modèle sémantique lorsque les questions emploient des mots que vos documents n’utilisent pas. Cela couvre les synonymes, les paraphrases et une autre langue.
 

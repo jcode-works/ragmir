@@ -32,9 +32,7 @@ const VERSION_PILEUP_THRESHOLD = 100
 const PILEUP_VERSION_RETENTION_MS = 60 * 60 * 1_000
 
 export type StorageMaintenanceAction =
-  | "compact-fragments"
-  | "prune-old-versions"
-  | "refresh-full-text-index"
+  "compact-fragments" | "prune-old-versions" | "refresh-full-text-index"
 
 export type StorageMaintenanceReason =
   | "forced"

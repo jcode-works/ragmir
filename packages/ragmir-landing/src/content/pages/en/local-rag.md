@@ -7,7 +7,7 @@ section: guide
 setup: local
 translationKey: "local-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["self-hosted-rag", "air-gapped-rag", "rag-citations", "local-vs-cloud-rag"]
 ---
 
@@ -204,8 +204,8 @@ model's context window, and verify generated claims against the returned passage
 ## Local RAG on a CPU, and when to add a model
 
 `local-hash` ranks BM25 keyword evidence first and runs on the CPU. On Ragmir's own repository, with
-no model, it put an answering file in the top 3 for 82% of 89 developer questions. It did so in the
-top 10 for 99% ([benchmarks](/benchmarks/), measured on November 27, 2026). Run `rgr evaluate` on
+no model, it put an answering file in the top 3 for 84% of 89 developer questions. It did so in the
+top 10 for 99% ([benchmarks](/benchmarks/), measured on December 21, 2026). Run `rgr evaluate` on
 your own questions before relying on a number.
 
 Add a semantic model when questions use words your documents do not. That covers synonyms,

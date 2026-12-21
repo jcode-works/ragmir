@@ -28,12 +28,7 @@ const READER_GRACE_PERIOD_MS = 5 * 60 * 1_000
 const activeInProcessLeases = new Map<string, number>()
 
 export type GenerationRole =
-  | "active"
-  | "resumable"
-  | "rollback"
-  | "leased"
-  | "retained"
-  | "orphaned"
+  "active" | "resumable" | "rollback" | "leased" | "retained" | "orphaned"
 
 export interface CollectGenerationGarbageOptions extends OperationOptions {
   cwd?: string

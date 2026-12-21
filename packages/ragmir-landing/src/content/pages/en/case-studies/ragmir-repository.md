@@ -2,12 +2,12 @@
 title: "Codebase RAG case study: Ragmir's own repository | Ragmir"
 description: "How Ragmir's repository indexes its own code and docs for coding agents: the committed config, the commands, results on 89 developer questions, and the gaps."
 h1: "How Ragmir's own repository uses Ragmir"
-summary: "Ragmir's repository indexes its own code and docs with a committed ragmir.config.json, and coding agents query that base before relying on memory or broad file scans. On November 27, 2026, an answering file reached the top 10 for 88 or 89 of 89 developer questions, and an agent read under 5 KiB to reach it. Most questions about features Ragmir lacks still returned passages."
+summary: "Ragmir's repository indexes its own code and docs with a committed ragmir.config.json, and coding agents query that base before relying on memory or broad file scans. On December 21, 2026, an answering file reached the top 10 for 88 or 89 of 89 developer questions, and an agent read under 5 KiB to reach it. Most questions about features Ragmir lacks still returned passages."
 section: case-study
 setup: agents
 translationKey: "case-studies/ragmir-repository"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["benchmarks", "agentic-rag", "rag-without-vector-database"]
 ---
 
@@ -141,17 +141,17 @@ The file adds two more sets, 70 questions in all, that should return nothing:
 
 ## Results
 
-The repository measures itself with two public benchmarks over 287 of its tracked files. That is
+The repository measures itself with two public benchmarks over 305 of its tracked files. That is
 the benchmark's own source list, close to but not identical with `ragmir.config.json`.
 
-The run was on November 27, 2026, at commit `10bb9f6` (Ragmir 6.20.0's Core code), on an Apple M3
+The run was on December 21, 2026, at commit `c33510a` (Ragmir 6.21.0's Core code), on an Apple M3
 Max:
 
 | Retrieval | Answer in top 3 | Answer in top 10 | Median bytes an agent reads to reach it | Off-topic refused | Near-domain refused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ragmir, hybrid with `mxbai-embed-xsmall-v1` | 87% | 100% | 4.8 KiB | 28 of 30 | 13 of 40 |
-| Ragmir, `local-hash` without a model | 82% | 99% | 4.7 KiB | 23 of 30 | 7 of 40 |
-| ripgrep on the question's words, files read whole | 85% | 100% | 71.4 KiB | 2 of 30 | 0 of 40 |
+| Ragmir, hybrid with `mxbai-embed-xsmall-v1` | 87% | 100% | 4.7 KiB | 27 of 30 | 13 of 40 |
+| Ragmir, `local-hash` without a model | 84% | 99% | 4.7 KiB | 23 of 30 | 6 of 40 |
+| ripgrep on the question's words, files read whole | 85% | 99% | 79.6 KiB | 2 of 30 | 0 of 40 |
 
 The [benchmarks page](/benchmarks/) gives these items:
 
@@ -163,7 +163,7 @@ The [benchmarks page](/benchmarks/) gives these items:
 ## What did not work, and the limits
 
 - **Near-domain questions.** With the model, 27 of the 40 questions about features Ragmir lacks
-  still returned passages. With `local-hash`, 33 of 40 did. An agent must check that what it reads
+  still returned passages. With `local-hash`, 34 of 40 did. An agent must check that what it reads
   answers the question.
 - **Grep ranks as well here.** The repository's questions share words with its files, so a grep
   first pass finds an answering file as often. Ragmir's gain on this corpus is the context it saves

@@ -2,12 +2,12 @@
 title: "Caso de estudio: RAG sobre el repositorio de Ragmir | Ragmir"
 description: "Cómo indexa el repositorio de Ragmir su código y su documentación para agentes: la configuración, los comandos, los resultados en 89 preguntas y los límites."
 h1: "Cómo usa Ragmir su propio repositorio"
-summary: "El repositorio de Ragmir indexa su propio código y documentación con un ragmir.config.json versionado, y los agentes de código consultan esa base antes de depender de la memoria o de recorridos amplios de archivos. El 27 de noviembre de 2026, un archivo con la respuesta estuvo entre los 10 primeros en 88 u 89 de las 89 preguntas de desarrolladores, y un agente leyó menos de 5 KiB para llegar a él. La mayoría de las preguntas sobre funciones que Ragmir no tiene siguieron devolviendo pasajes."
+summary: "El repositorio de Ragmir indexa su propio código y documentación con un ragmir.config.json versionado, y los agentes de código consultan esa base antes de depender de la memoria o de recorridos amplios de archivos. El 21 de diciembre de 2026, un archivo con la respuesta estuvo entre los 10 primeros en 88 u 89 de las 89 preguntas de desarrolladores, y un agente leyó menos de 5 KiB para llegar a él. La mayoría de las preguntas sobre funciones que Ragmir no tiene siguieron devolviendo pasajes."
 section: case-study
 setup: agents
 translationKey: "case-studies/ragmir-repository"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["benchmarks", "agentic-rag", "rag-without-vector-database"]
 ---
 
@@ -144,17 +144,17 @@ El archivo añade otros dos conjuntos, 70 preguntas en total, que no deberían d
 
 ## Resultados
 
-El repositorio se mide con dos benchmarks públicos sobre 287 de sus archivos versionados. Esa es la
+El repositorio se mide con dos benchmarks públicos sobre 305 de sus archivos versionados. Esa es la
 lista de fuentes del propio benchmark, parecida pero no idéntica a `ragmir.config.json`.
 
-La ejecución fue el 27 de noviembre de 2026, sobre el commit `10bb9f6` (código de Core de Ragmir
-6.20.0), en un Apple M3 Max:
+La ejecución fue el 21 de diciembre de 2026, sobre el commit `c33510a` (código de Core de Ragmir
+6.21.0), en un Apple M3 Max:
 
 | Recuperación | Respuesta entre los 3 primeros | Respuesta entre los 10 primeros | Mediana de bytes que lee un agente hasta llegar a ella | Fuera de tema rechazadas | Dominio cercano rechazadas |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ragmir, híbrido con `mxbai-embed-xsmall-v1` | 87% | 100% | 4.8 KiB | 28 de 30 | 13 de 40 |
-| Ragmir, `local-hash` sin modelo | 82% | 99% | 4.7 KiB | 23 de 30 | 7 de 40 |
-| ripgrep con las palabras de la pregunta, archivos leídos completos | 85% | 100% | 71.4 KiB | 2 de 30 | 0 de 40 |
+| Ragmir, híbrido con `mxbai-embed-xsmall-v1` | 87% | 100% | 4.7 KiB | 27 de 30 | 13 de 40 |
+| Ragmir, `local-hash` sin modelo | 84% | 99% | 4.7 KiB | 23 de 30 | 6 de 40 |
+| ripgrep con las palabras de la pregunta, archivos leídos completos | 85% | 99% | 79.6 KiB | 2 de 30 | 0 de 40 |
 
 La [página de benchmarks](/es/benchmarks/) incluye:
 
@@ -166,7 +166,7 @@ La [página de benchmarks](/es/benchmarks/) incluye:
 ## Lo que no funcionó y los límites
 
 - **Preguntas del dominio cercano.** Con el modelo, 27 de las 40 preguntas sobre funciones que Ragmir
-  no tiene seguían devolviendo pasajes. Con `local-hash`, lo hacían 33 de 40. Un agente debe comprobar
+  no tiene seguían devolviendo pasajes. Con `local-hash`, lo hacían 34 de 40. Un agente debe comprobar
   que lo que lee responde a la pregunta.
 - **Grep ordena igual de bien aquí.** Las preguntas del repositorio comparten palabras con sus
   archivos, así que una primera pasada con grep encuentra un archivo que responde con la misma

@@ -2,12 +2,12 @@
 title: "Claude Code RAG: grep or a local index, measured | Ragmir"
 description: "Does Claude Code use RAG? It greps and reads files. We measured that first pass against Ragmir's MCP server on 89 questions, then show how to add RAG."
 h1: "Does Claude Code use RAG? Grep versus a local index"
-summary: "Claude Code keeps no index of your code. It loads CLAUDE.md, then searches with grep and find and reads files as it goes. On 89 questions about Ragmir's repository, a grep first pass ranked answering files about as well as Ragmir's MCP server. The agent read a median of 71 KiB to reach one, against under 5 KiB through Ragmir."
+summary: "Claude Code keeps no index of your code. It loads CLAUDE.md, then searches with grep and find and reads files as it goes. On 89 questions about Ragmir's repository, a grep first pass ranked answering files about as well as Ragmir's MCP server. The agent read a median of 80 KiB to reach one, against under 5 KiB through Ragmir."
 section: guide
 setup: agents
 translationKey: "claude-code-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["integrations/claude-code", "rag-vs-mcp", "benchmarks", "agentic-rag"]
 ---
 
@@ -37,7 +37,7 @@ happens when the answer is not in the repository at all.
 ## Claude Code RAG vs grep, measured
 
 We asked the 89 developer questions of Ragmir's public question set. Each question lists every
-file that answers it. We ran them over the same 287 tracked files of Ragmir's repository. We added
+file that answers it. We ran them over the same 305 tracked files of Ragmir's repository. We added
 30 off-topic and 40 near-domain questions that the repository does not answer.
 
 The grep side greps each question word of three characters or more, minus common English words. It
@@ -49,31 +49,31 @@ when needed, then one expansion of the answering citation. Bytes count the text 
 
 | First pass | Answer in top 3 | Answer in top 10 | Median bytes read to reach it | Off-topic refused | Near-domain refused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| ripgrep, question words, files read whole | 85% | 100% | 71.4 KiB | 2 of 30 | 0 of 40 |
-| Ragmir MCP, `local-hash`, no model | 82% | 99% | 4.7 KiB | 23 of 30 | 7 of 40 |
-| Ragmir MCP, hybrid with `mxbai-embed-xsmall-v1` | 87% | 100% | 4.8 KiB | 28 of 30 | 13 of 40 |
+| ripgrep, question words, files read whole | 85% | 99% | 79.6 KiB | 2 of 30 | 0 of 40 |
+| Ragmir MCP, `local-hash`, no model | 84% | 99% | 4.7 KiB | 23 of 30 | 6 of 40 |
+| Ragmir MCP, hybrid with `mxbai-embed-xsmall-v1` | 87% | 100% | 4.7 KiB | 27 of 30 | 13 of 40 |
 
-Measured on November 27, 2026 at commit `10bb9f6` with Ragmir 6.20.0's code, ripgrep 15.2.0, Node.js
+Measured on December 21, 2026 at commit `c33510a` with Ragmir 6.21.0's code, ripgrep 15.2.0, Node.js
 22, and an Apple M3 Max. The command is `pnpm bench:first-pass`. The method is in the
 [benchmark README](https://github.com/jcode-works/ragmir/blob/main/packages/ragmir-core/benchmarks/README.md),
-and the raw report is in [first-pass-2026-11-27.json](/benchmarks/first-pass-2026-11-27.json).
+and the raw report is in [first-pass-2026-12-21.json](/benchmarks/first-pass-2026-12-21.json).
 
 <figure>
-  <img src="/guides/first-pass-chart.webp" alt="Bar charts comparing grep&#x27;s first pass with Ragmir&#x27;s MCP server on 89 developer questions. Answer in the top 3: grep 85%, Ragmir local-hash 82%, Ragmir hybrid 87%. Median text read to reach the answer: grep 71.4 KiB, Ragmir 4.7 and 4.8 KiB. Off-topic questions refused out of 30: grep 2, Ragmir 23 and 28." width="1440" height="1163" loading="lazy" decoding="async">
+  <img src="/guides/first-pass-chart.webp" alt="Bar charts comparing grep&#x27;s first pass with Ragmir&#x27;s MCP server on 89 developer questions. Answer in the top 3: grep 85%, Ragmir local-hash 84%, Ragmir hybrid 87%. Median text read to reach the answer: grep 79.6 KiB, Ragmir 4.7 KiB. Off-topic questions refused out of 30: grep 2, Ragmir 23 and 27." width="1440" height="1163" loading="lazy" decoding="async">
   <figcaption>The same table as a chart: ranking is close, the text read and the refusals are not.</figcaption>
 </figure>
 
 What the numbers say:
 
 - **Ranking is close.** On a repository whose questions share words with its files, grep puts an
-  answering file in the top 10 every time. A retrieval index is not needed to find the right file
-  here.
-- **The context cost is not.** Reaching the answer took a median of 71.4 KiB of greps and whole
-  files. That is about fifteen times the 4.7 to 4.8 KiB of compact citations and one expanded
+  answering file in the top 10 for 88 of 89 questions. A retrieval index is not needed to find the
+  right file here.
+- **The context cost is not.** Reaching the answer took a median of 79.6 KiB of greps and whole
+  files. That is about seventeen times the 4.7 KiB of compact citations and one expanded
   passage. On a long task, the difference is the context window the agent keeps for the work
   itself.
 - **Grep rarely says "not here".** 28 of the 30 off-topic questions still matched some files, so
-  the agent would read them before concluding. Ragmir returned nothing for 23 to 28 of the 30.
+  the agent would read them before concluding. Ragmir returned nothing for 23 to 27 of the 30.
 
 The measure has limits. It covers one repository, English questions, and text files only. It also
 assumes an agent that stops at the first answering file.
@@ -102,8 +102,8 @@ Claude can reach your documents in three ways. They suit different jobs.
 | Where the documents are | Your repository, on your machine | Uploaded to Anthropic | On your machine; only the passages Claude reads leave it |
 | How text is found | grep, then whole files | Whole files, or a project knowledge search once they outgrow the context window | A local index returns ranked, cited passages |
 | PDFs and Office files | grep cannot search inside them | Uploaded like any file | Searched like text, cited to the page, slide, or cell |
-| Text read per answer on this repository | A median of 71.4 KiB | Not measured | A median of 4.7 to 4.8 KiB |
-| Questions the documents do not answer | grep still matched files for 28 of 30 | Not measured | Nothing returned for 23 to 28 of 30 |
+| Text read per answer on this repository | A median of 79.6 KiB | Not measured | A median of 4.7 KiB |
+| Questions the documents do not answer | grep still matched files for 28 of 30 | Not measured | Nothing returned for 23 to 27 of 30 |
 
 The Claude apps column comes from Anthropic's help center, read on November 27, 2026: on paid plans,
 a project switches to retrieval automatically when its knowledge nears the context window, and

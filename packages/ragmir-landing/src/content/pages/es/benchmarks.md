@@ -2,22 +2,22 @@
 title: "Benchmarks de recuperación RAG que puedes repetir | Ragmir"
 description: "Resultados de recuperación de Ragmir en su repositorio público frente a grep, LangChain.js, Orama y MiniSearch: método, fechas, informes y comandos."
 h1: "Benchmarks de recuperación RAG que puedes repetir"
-summary: "Con 89 preguntas de desarrolladores sobre el repositorio público de Ragmir, el código de la versión 6.20.0 colocó un archivo que responde entre los 10 primeros resultados en entre el 99 y el 100 % de los casos, y no devolvió nada en entre 23 y 28 de 30 preguntas fuera de tema. La primera pasada de un agente con grep ordenó los archivos casi igual de bien, pero leyó una mediana de 71 KiB hasta llegar a una respuesta, frente a menos de 5 KiB con Ragmir. Medido el 27 de noviembre de 2026."
+summary: "Con 89 preguntas de desarrolladores sobre el repositorio público de Ragmir, el código de la versión 6.21.0 colocó un archivo que responde entre los 10 primeros resultados en entre el 99 y el 100 % de los casos, y no devolvió nada en entre 23 y 27 de 30 preguntas fuera de tema. La primera pasada de un agente con grep ordenó los archivos casi igual de bien, pero leyó una mediana de 80 KiB hasta llegar a una respuesta, frente a menos de 5 KiB con Ragmir. Medido el 21 de diciembre de 2026."
 section: benchmark
 setup: agents
 translationKey: "benchmarks"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["claude-code-rag", "rag-without-vector-database", "case-studies/ragmir-repository"]
 highlights:
   - value: "99–100 %"
     label: "de 89 preguntas de desarrolladores obtienen un archivo que responde entre los 10 primeros"
   - value: "4,7 KiB"
-    label: "de texto que lee de mediana un agente hasta la respuesta, frente a 71,4 KiB con grep"
-  - value: "28 de 30"
+    label: "de texto que lee de mediana un agente hasta la respuesta, frente a 79,6 KiB con grep"
+  - value: "27 de 30"
     label: "preguntas fuera de tema sin resultados con el modelo híbrido, y 23 sin modelo"
-  - value: "17,3 ms"
-    label: "de búsqueda mediana sin modelo, y 19,1 ms con el modelo híbrido"
+  - value: "16,9 ms"
+    label: "de búsqueda mediana sin modelo, y 21,3 ms con el modelo híbrido"
 ---
 
 En las preguntas de este repositorio, Ragmir encuentra un archivo que responde casi con la misma
@@ -33,13 +33,13 @@ Los benchmarks miden solo la capa de recuperación. Comprueban:
 
 No puntúan las respuestas que escribe un modelo ni las acciones que realiza un agente.
 
-Todas las cifras de abajo se midieron el 27 de noviembre de 2026 en el commit `10bb9f6`, que
-contiene el código Core de Ragmir 6.20.0. La máquina fue un Apple M3 Max con Node.js 22. Cada cifra
+Todas las cifras de abajo se midieron el 21 de diciembre de 2026 en el commit `c33510a`, que
+contiene el código Core de Ragmir 6.21.0. La máquina fue un Apple M3 Max con Node.js 22. Cada cifra
 enlaza a su informe completo.
 
 ## Las preguntas y los archivos
 
-Los dos benchmarks indexan los mismos 287 archivos versionados del repositorio de Ragmir. Incluyen
+Los dos benchmarks indexan los mismos 305 archivos versionados del repositorio de Ragmir. Incluyen
 documentación, código fuente de Core, skills, el código fuente y los mensajes de la landing, y
 scripts. Las preguntas son públicas en
 [`repository-questions.json`](https://github.com/jcode-works/ragmir/blob/main/packages/ragmir-core/benchmarks/fixtures/repository-questions.json):
@@ -79,14 +79,14 @@ Los bytes cuentan el texto que lee el modelo del agente.
 
 | Primer paso | Respuesta en los 3 primeros | Respuesta en los 10 primeros | Respuesta alcanzada | Mediana de bytes leídos hasta llegar | Fuera de tema rechazadas | Dominio cercano rechazadas |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ripgrep 15.2.0, palabras de la pregunta, archivos leídos completos | 85 % | 100 % | 89 de 89 | 71,4 KiB | 2 de 30 | 0 de 40 |
-| Ragmir MCP, `local-hash` sin modelo | 82 % | 99 % | 88 de 89 | 4,7 KiB | 23 de 30 | 7 de 40 |
-| Ragmir MCP, híbrido con `mxbai-embed-xsmall-v1` | 87 % | 100 % | 89 de 89 | 4,8 KiB | 28 de 30 | 13 de 40 |
+| ripgrep 15.2.0, palabras de la pregunta, archivos leídos completos | 85 % | 99 % | 88 de 89 | 79,6 KiB | 2 de 30 | 0 de 40 |
+| Ragmir MCP, `local-hash` sin modelo | 84 % | 99 % | 88 de 89 | 4,7 KiB | 23 de 30 | 6 de 40 |
+| Ragmir MCP, híbrido con `mxbai-embed-xsmall-v1` | 87 % | 100 % | 89 de 89 | 4,7 KiB | 27 de 30 | 13 de 40 |
 
-Informe completo: [first-pass-2026-11-27.json](/benchmarks/first-pass-2026-11-27.json).
+Informe completo: [first-pass-2026-12-21.json](/benchmarks/first-pass-2026-12-21.json).
 
 <figure>
-  <img src="/guides/first-pass-chart.webp" alt="Gráficos de barras que comparan la primera pasada de grep con el servidor MCP de Ragmir en 89 preguntas de desarrolladores. Respuesta en los 3 primeros: grep 85 %, Ragmir local-hash 82 %, Ragmir híbrido 87 %. Mediana de texto leído hasta la respuesta: grep 71,4 KiB, Ragmir 4,7 y 4,8 KiB. Preguntas fuera de tema rechazadas de 30: grep 2, Ragmir 23 y 28." width="1440" height="1163" loading="lazy" decoding="async">
+  <img src="/guides/first-pass-chart.webp" alt="Gráficos de barras que comparan la primera pasada de grep con el servidor MCP de Ragmir en 89 preguntas de desarrolladores. Respuesta en los 3 primeros: grep 85 %, Ragmir local-hash 84 %, Ragmir híbrido 87 %. Mediana de texto leído hasta la respuesta: grep 79,6 KiB, Ragmir 4,7 KiB. Preguntas fuera de tema rechazadas de 30: grep 2, Ragmir 23 y 27." width="1440" height="1163" loading="lazy" decoding="async">
   <figcaption>La tabla anterior dibujada a escala.</figcaption>
 </figure>
 
@@ -103,7 +103,7 @@ TypeScript.
 Todas las variantes vectoriales usan la función de embeddings de Ragmir con `mxbai-embed-xsmall-v1`,
 así que los modelos, los prefijos y los vectores son idénticos. Las demás pilas leen los mismos
 archivos, divididos con `RecursiveCharacterTextSplitter` de LangChain (1.000 caracteres,
-solapamiento de 200, 4.365 fragmentos).
+solapamiento de 200, 4.512 fragmentos).
 
 Orama se ejecuta con su similitud híbrida predeterminada de 0,8 y con 0,1, que permite que su parte
 vectorial ordene los resultados. La búsqueda mediana es la mediana de las búsquedas secuenciales en
@@ -111,23 +111,28 @@ caliente dentro de un mismo proceso.
 
 | Sistema | Respuesta en los 3 primeros | Respuesta en los 10 primeros | MRR@10 | Fuera de tema rechazadas | Dominio cercano rechazadas | Búsqueda mediana |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Ragmir**, híbrido con `mxbai-embed-xsmall-v1` | **87 %** | **100 %** | 0,658 | **28** de 30 | **13** de 40 | 19,1 ms |
-| **Ragmir**, `local-hash` sin modelo | **82 %** | **99 %** | **0,675** | **23** de 30 | **7** de 40 | 17,3 ms |
-| Divisor de LangChain.js con búsqueda exacta por coseno, como `MemoryVectorStore` | 70 % | 93 % | 0,581 | 0 de 30 | 0 de 40 | 6,5 ms |
-| Orama híbrido, similitud predeterminada 0,8 | 14 % | 20 % | 0,102 | 2 de 30 | 0 de 40 | 8,5 ms |
-| Orama híbrido, similitud 0,1 | 35 % | 71 % | 0,303 | 0 de 30 | 0 de 40 | 9,9 ms |
-| MiniSearch BM25 | 74 % | 98 % | 0,596 | 2 de 30 | 0 de 40 | 1,5 ms |
+| **Ragmir**, híbrido con `mxbai-embed-xsmall-v1` | **87 %** | **100 %** | **0,702** | **27** de 30 | **13** de 40 | 21,3 ms |
+| **Ragmir**, `local-hash` sin modelo | **84 %** | **99 %** | **0,664** | **23** de 30 | **6** de 40 | 16,9 ms |
+| Divisor de LangChain.js con búsqueda exacta por coseno, como `MemoryVectorStore` | 70 % | 93 % | 0,581 | 0 de 30 | 0 de 40 | 7,2 ms |
+| Orama híbrido, similitud predeterminada 0,8 | 11 % | 26 % | 0,103 | 2 de 30 | 0 de 40 | 9,8 ms |
+| Orama híbrido, similitud 0,1 | 29 % | 63 % | 0,270 | 0 de 30 | 0 de 40 | 11,6 ms |
+| MiniSearch BM25 | 74 % | 96 % | 0,593 | 2 de 30 | 0 de 40 | 2,0 ms |
 
-Informe completo: [competitors-2026-11-27.json](/benchmarks/competitors-2026-11-27.json).
+Informe completo: [competitors-2026-12-21.json](/benchmarks/competitors-2026-12-21.json).
 
 <figure>
-  <img src="/guides/competitors-chart.webp" alt="Gráficos de barras que comparan Ragmir con otras bibliotecas locales de recuperación en 89 preguntas de desarrolladores y 30 preguntas fuera de tema. Respuesta en los 3 primeros: Ragmir híbrido 87 %, Ragmir local-hash 82 %, MiniSearch BM25 74 %, almacén en memoria de LangChain.js 70 %, Orama con similitud 0,1 35 %, Orama predeterminado 14 %. Preguntas fuera de tema rechazadas de 30: 28, 23, 2, 0, 0 y 2. Búsqueda mediana: 19,1, 17,3, 1,5, 6,5, 9,9 y 8,5 ms." width="1440" height="1703" loading="lazy" decoding="async">
+  <img src="/guides/competitors-chart.webp" alt="Gráficos de barras que comparan Ragmir con otras bibliotecas locales de recuperación en 89 preguntas de desarrolladores y 30 preguntas fuera de tema. Respuesta en los 3 primeros: Ragmir híbrido 87 %, Ragmir local-hash 84 %, MiniSearch BM25 74 %, almacén en memoria de LangChain.js 70 %, Orama con similitud 0,1 29 %, Orama predeterminado 11 %. Preguntas fuera de tema rechazadas de 30: 27, 23, 2, 0, 0 y 2. Búsqueda mediana: 21,3, 16,9, 2,0, 7,2, 11,6 y 9,8 ms." width="1440" height="1703" loading="lazy" decoding="async">
   <figcaption>La tabla anterior dibujada a escala: las bibliotecas buscan más rápido, pero Ragmir ordena mejor las respuestas y no devuelve nada en la mayoría de las preguntas fuera de tema.</figcaption>
 </figure>
 
 Las bibliotecas en memoria responden más rápido. Además, devuelven resultados en casi todas las
 preguntas fuera de tema, y ninguna sitúa un archivo que responde entre los 3 primeros con tanta
 frecuencia.
+
+Ragmir 6.21 hace que los rangos por palabras clave encabecen su fusión. En el mismo commit, la
+fusión anterior colocó un archivo que responde entre los 3 primeros en el 84 % de las preguntas con
+el modelo híbrido y en el 82 % sin modelo, con un MRR@10 de 0,646 y 0,666. La [guía de
+configuración](/docs/configuration/) recoge las mediciones detrás de este cambio.
 
 ## Resultados en corpus privados
 
@@ -146,7 +151,7 @@ repetir estas dos filas. El método es el mismo, y `rgr evaluate` lo aplica a tu
 
 ## Cómo reproducirlo
 
-Desde una copia del repositorio de Ragmir en el commit `10bb9f6`, en su raíz:
+Desde una copia del repositorio de Ragmir en el commit `c33510a`, en su raíz:
 
 ```bash
 pnpm install --frozen-lockfile

@@ -2,12 +2,12 @@
 title: "RAG sans base vectorielle, GPU ni clé d’API | Ragmir"
 description: "Quand une recherche par mots-clés BM25, complétée d’embeddings locaux facultatifs, suffit pour un RAG : fonctionnement, mesures et compromis honnêtes."
 h1: "RAG sans base vectorielle : quand la recherche par mots-clés suffit"
-summary: "Un RAG a besoin d’un index de recherche, pas d’un serveur de base vectorielle. La recherche par défaut de Ragmir, `local-hash`, classe d’abord les preuves par mots-clés BM25 dans un index intégré, sous le dossier `.ragmir` du projet. Elle n’exige ni modèle d’embedding, ni GPU, ni clé d’API. Sur le dépôt de Ragmir lui-même, elle a placé un fichier de réponse dans le top 3 pour 82 % des 89 questions de développeurs, et dans le top 10 pour 99 %. Ajoutez un modèle d’embedding local lorsque les questions emploient des mots que vos documents n’utilisent pas."
+summary: "Un RAG a besoin d’un index de recherche, pas d’un serveur de base vectorielle. La recherche par défaut de Ragmir, `local-hash`, classe d’abord les preuves par mots-clés BM25 dans un index intégré, sous le dossier `.ragmir` du projet. Elle n’exige ni modèle d’embedding, ni GPU, ni clé d’API. Sur le dépôt de Ragmir lui-même, elle a placé un fichier de réponse dans le top 3 pour 84 % des 89 questions de développeurs, et dans le top 10 pour 99 %. Ajoutez un modèle d’embedding local lorsque les questions emploient des mots que vos documents n’utilisent pas."
 section: guide
 setup: agents
 translationKey: "rag-without-vector-database"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["agentic-rag", "benchmarks", "local-rag"]
 ---
 
@@ -48,7 +48,7 @@ dossier `.ragmir/` du projet, et aucun serveur ne les héberge.
 ## Recherche hybride : BM25 et embeddings locaux facultatifs
 
 Avec un modèle Transformers local, Ragmir fusionne les résultats vectoriels et plein texte par fusion
-par rang réciproque avec `k = 60`, à poids égaux. Le modèle s’exécute via la dépendance pair
+par rang réciproque avec `k = 10`, les rangs par mots-clés pesant deux fois plus que les rangs vectoriels. Le modèle s’exécute via la dépendance pair
 facultative `@huggingface/transformers` :
 
 ```bash
@@ -79,16 +79,16 @@ point d’accès compatible OpenAI. Le texte des passages et les requêtes parte
 
 ## Ce que montrent les mesures
 
-Le 27 novembre 2026, `pnpm bench:competitors` a soumis 89 questions de développeurs, 30 questions
-hors sujet et 40 questions proches du domaine sur 287 fichiers du dépôt de Ragmir, dans Ragmir et
+Le 21 décembre 2026, `pnpm bench:competitors` a soumis 89 questions de développeurs, 30 questions
+hors sujet et 40 questions proches du domaine sur 305 fichiers du dépôt de Ragmir, dans Ragmir et
 dans d’autres bibliothèques de recherche locales. Les [benchmarks](/fr/benchmarks/#contre-dautres-piles-de-recherche) donnent le
 tableau complet, un graphique et le rapport brut.
 
-Sans aucun modèle, Ragmir a classé un fichier de réponse dans le top 3 plus souvent (82 %) que le
+Sans aucun modèle, Ragmir a classé un fichier de réponse dans le top 3 plus souvent (84 %) que le
 pipeline LangChain.js avec un modèle d’embedding (70 %). Il n’a aussi rien renvoyé pour la plupart
 des questions hors sujet.
 
-Ajouter `mxbai-embed-xsmall-v1` a fait passer le top 3 de 82 à 87 %. Il a aussi augmenté les refus
+Ajouter `mxbai-embed-xsmall-v1` a fait passer le top 3 de 84 à 87 %. Il a aussi augmenté les refus
 pour les questions hors sujet et proches du domaine.
 
 ## Compromis à peser

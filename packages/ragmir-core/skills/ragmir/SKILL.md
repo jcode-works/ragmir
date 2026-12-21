@@ -50,7 +50,8 @@ validated replacement activates, so never delete `.ragmir/storage/` as the first
    before relying on it.
 6. An empty result means the base holds no evidence. When a notice names words that no indexed
    passage holds, the documents never mention them: rephrase once with the project's own terms,
-   then say the documents do not cover the question instead of guessing.
+   in the language its documents are written in, then say the documents do not cover the question
+   instead of guessing.
 
 | Need | MCP | CLI |
 | --- | --- | --- |

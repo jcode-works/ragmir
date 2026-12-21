@@ -7,7 +7,7 @@ section: comparison
 setup: agents
 translationKey: "compare/claude-vs-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["claude-code-rag", "local-vs-cloud-rag", "integrations/claude-code", "benchmarks"]
 ---
 
@@ -21,10 +21,10 @@ Claude 读取文件并不需要 Ragmir。使用 Ragmir 改变的是：Claude 为
 | 如何查找文本 | grep 与 find，然后读取整文件 | 整文件；一旦超出上下文窗口，则使用项目知识搜索 | 本地索引返回带引用的排序段落 |
 | PDF、Office 文件、扫描件 | 逐个打开；grep 无法搜索其内部 | 与任何文件一样上传 | 像文本一样搜索，引用到页、幻灯片或单元格；扫描件通过本地 OCR 处理 |
 | 文档去往何处 | Claude 在你的机器上读取文档，并将其读取的内容发送给其模型提供方 | 上传至 Anthropic | 索引保留在你的机器上；Claude 只接收它所读取的段落 |
-| 每次回答读取的文本 | 使用 grep 首轮扫描时，中位数为 71.4 KiB | 未测量 | 中位数为 4.7 至 4.8 KiB |
-| 文档未能回答的问题 | 30 个中有 28 个，grep 仍然匹配到了文件 | 未测量 | 30 个中有 23 至 28 个不返回任何结果 |
+| 每次回答读取的文本 | 使用 grep 首轮扫描时，中位数为 79.6 KiB | 未测量 | 中位数为 4.7 KiB |
+| 文档未能回答的问题 | 30 个中有 28 个，grep 仍然匹配到了文件 | 未测量 | 30 个中有 23 至 27 个不返回任何结果 |
 
-表中实测的数据来自 Ragmir 自身代码仓库中的 89 个开发者问题，于 2026 年 11 月 27 日进行；[Claude Code 与 RAG](/zh/claude-code-rag/)一文包含方法和完整结果。项目一列的信息来自 Anthropic 帮助中心，同日查阅：在付费方案中，当项目的知识接近上下文窗口时，项目会自动切换为检索（[项目的 RAG](https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects)）。
+表中实测的数据来自 Ragmir 自身代码仓库中的 89 个开发者问题，于 2026 年 12 月 21 日进行；[Claude Code 与 RAG](/zh/claude-code-rag/)一文包含方法和完整结果。项目一列的信息来自 Anthropic 帮助中心，于 2026 年 11 月 27 日查阅：在付费方案中，当项目的知识接近上下文窗口时，项目会自动切换为检索（[项目的 RAG](https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects)）。
 
 ## 何时仅使用 Claude
 

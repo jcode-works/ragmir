@@ -2,12 +2,12 @@
 title: "RAG without a vector database, GPU, or API key | Ragmir"
 description: "When BM25 keyword search plus optional local embeddings is enough for RAG: how Ragmir's default path works, what it measured, and the honest trade-offs."
 h1: "RAG without a vector database: when keyword search is enough"
-summary: "RAG needs a search index, not a vector database server. Ragmir's default local-hash retrieval ranks BM25 keyword evidence first in an embedded index under the project's .ragmir folder. It needs no embedding model, GPU, or API key. On Ragmir's own repository it put an answering file in the top 3 for 82% of 89 developer questions and in the top 10 for 99%. Add a local embedding model when questions use words your documents do not."
+summary: "RAG needs a search index, not a vector database server. Ragmir's default local-hash retrieval ranks BM25 keyword evidence first in an embedded index under the project's .ragmir folder. It needs no embedding model, GPU, or API key. On Ragmir's own repository it put an answering file in the top 3 for 84% of 89 developer questions and in the top 10 for 99%. Add a local embedding model when questions use words your documents do not."
 section: guide
 setup: agents
 translationKey: "rag-without-vector-database"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["agentic-rag", "benchmarks", "local-rag"]
 ---
 
@@ -44,8 +44,8 @@ and no server holds them.
 ## Hybrid search: BM25 plus optional local embeddings
 
 With a local Transformers model, Ragmir fuses vector and full-text results by reciprocal-rank
-fusion with `k = 60`, at equal weights. The model runs through the optional
-`@huggingface/transformers` peer:
+fusion with `k = 10`, keyword ranks weighing twice the vector ones. The model runs through the
+optional `@huggingface/transformers` peer:
 
 ```bash
 pnpm add -D @huggingface/transformers
@@ -73,16 +73,16 @@ endpoint.
 
 ## What the measurements show
 
-On November 27, 2026, `pnpm bench:competitors` asked 89 developer questions, 30 off-topic questions,
-and 40 near-domain questions over 287 files of Ragmir's repository, in Ragmir and in other local
+On December 21, 2026, `pnpm bench:competitors` asked 89 developer questions, 30 off-topic questions,
+and 40 near-domain questions over 305 files of Ragmir's repository, in Ragmir and in other local
 retrieval libraries. The [benchmarks](/benchmarks/#against-other-retrieval-stacks) give the full
 table, a chart, and the raw report.
 
-Without any model, Ragmir ranked an answering file in the top 3 more often (82%) than the
+Without any model, Ragmir ranked an answering file in the top 3 more often (84%) than the
 LangChain.js pipeline with an embedding model (70%). It also returned nothing for most off-topic
 questions.
 
-Adding `mxbai-embed-xsmall-v1` raised the top 3 from 82 to 87%. It also raised the refusals of off-topic and
+Adding `mxbai-embed-xsmall-v1` raised the top 3 from 84 to 87%. It also raised the refusals of off-topic and
 near-domain questions.
 
 ## Trade-offs to weigh

@@ -2,12 +2,12 @@
 title: "RAG avec Claude Code : grep ou index local, mesurés | Ragmir"
 description: "Claude Code fait-il du RAG ? Il lit des fichiers avec grep. Nous mesurons sa première passe face au serveur MCP de Ragmir sur 89 questions, puis ajoutons un RAG."
 h1: "Claude Code fait-il du RAG ? grep contre un index local"
-summary: "Claude Code ne conserve aucun index de votre code. Il charge CLAUDE.md, puis cherche avec grep et find et lit les fichiers au fil de son travail. Sur 89 questions portant sur le dépôt de Ragmir, une première passe grep a classé les fichiers qui répondent à peu près aussi bien que le serveur MCP de Ragmir. L’agent a lu une médiane de 71 KiB pour en atteindre un, contre moins de 5 KiB via Ragmir."
+summary: "Claude Code ne conserve aucun index de votre code. Il charge CLAUDE.md, puis cherche avec grep et find et lit les fichiers au fil de son travail. Sur 89 questions portant sur le dépôt de Ragmir, une première passe grep a classé les fichiers qui répondent à peu près aussi bien que le serveur MCP de Ragmir. L’agent a lu une médiane de 80 KiB pour en atteindre un, contre moins de 5 KiB via Ragmir."
 section: guide
 setup: agents
 translationKey: "claude-code-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["integrations/claude-code", "rag-vs-mcp", "benchmarks", "agentic-rag"]
 ---
 
@@ -41,7 +41,7 @@ que lit l’agent, et dans ce qui se passe lorsque la réponse ne figure pas du 
 ## RAG de Claude Code contre grep, mesuré
 
 Nous avons posé les 89 questions de développeurs du jeu de questions public de Ragmir. Chacune liste
-tous les fichiers qui y répondent. Nous les avons lancées sur les mêmes 287 fichiers suivis du dépôt
+tous les fichiers qui y répondent. Nous les avons lancées sur les mêmes 305 fichiers suivis du dépôt
 de Ragmir. Nous y avons ajouté 30 questions hors sujet et 40 questions proches du domaine,
 auxquelles le dépôt ne répond pas.
 
@@ -55,33 +55,33 @@ texte que lit le modèle.
 
 | Première passe | Réponse dans le top 3 | Réponse dans le top 10 | Médiane d’octets lus pour l’atteindre | Hors sujet refusé | Proche du domaine refusé |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| ripgrep, mots de la question, fichiers lus en entier | 85% | 100% | 71.4 KiB | 2 sur 30 | 0 sur 40 |
-| Ragmir MCP, `local-hash`, sans modèle | 82% | 99% | 4.7 KiB | 23 sur 30 | 7 sur 40 |
-| Ragmir MCP, hybride avec `mxbai-embed-xsmall-v1` | 87% | 100% | 4.8 KiB | 28 sur 30 | 13 sur 40 |
+| ripgrep, mots de la question, fichiers lus en entier | 85% | 99% | 79.6 KiB | 2 sur 30 | 0 sur 40 |
+| Ragmir MCP, `local-hash`, sans modèle | 84% | 99% | 4.7 KiB | 23 sur 30 | 6 sur 40 |
+| Ragmir MCP, hybride avec `mxbai-embed-xsmall-v1` | 87% | 100% | 4.7 KiB | 27 sur 30 | 13 sur 40 |
 
-Mesuré le 27 novembre 2026 au commit `10bb9f6`, avec le code de Ragmir 6.20.0, ripgrep 15.2.0,
+Mesuré le 21 décembre 2026 au commit `c33510a`, avec le code de Ragmir 6.21.0, ripgrep 15.2.0,
 Node.js 22 et un Apple M3 Max. La commande est `pnpm bench:first-pass`. La méthode est décrite dans
 le [README des
 benchmarks](https://github.com/jcode-works/ragmir/blob/main/packages/ragmir-core/benchmarks/README.md),
 et le rapport brut se trouve dans
-[first-pass-2026-11-27.json](/benchmarks/first-pass-2026-11-27.json).
+[first-pass-2026-12-21.json](/benchmarks/first-pass-2026-12-21.json).
 
 <figure>
-  <img src="/guides/first-pass-chart.webp" alt="Graphiques à barres comparant la première passe de grep et le serveur MCP de Ragmir sur 89 questions de développeurs. Réponse dans le top 3 : grep 85%, Ragmir local-hash 82%, Ragmir hybride 87%. Médiane du texte lu pour atteindre la réponse : grep 71.4 KiB, Ragmir 4.7 et 4.8 KiB. Questions hors sujet refusées sur 30 : grep 2, Ragmir 23 et 28." width="1440" height="1163" loading="lazy" decoding="async">
+  <img src="/guides/first-pass-chart.webp" alt="Graphiques à barres comparant la première passe de grep et le serveur MCP de Ragmir sur 89 questions de développeurs. Réponse dans le top 3 : grep 85%, Ragmir local-hash 84%, Ragmir hybride 87%. Médiane du texte lu pour atteindre la réponse : grep 79.6 KiB, Ragmir 4.7 KiB. Questions hors sujet refusées sur 30 : grep 2, Ragmir 23 et 27." width="1440" height="1163" loading="lazy" decoding="async">
   <figcaption>Le même tableau sous forme de graphique : le classement est proche, mais le texte lu et les refus ne le sont pas.</figcaption>
 </figure>
 
 Ce que disent les chiffres :
 
 - **Le classement est proche.** Sur un dépôt dont les questions partagent des mots avec ses
-  fichiers, grep place un fichier qui répond dans le top 10 à chaque fois. Un index de recherche
+  fichiers, grep place un fichier qui répond dans le top 10 pour 88 questions sur 89. Un index de recherche
   n’est pas nécessaire pour trouver le bon fichier ici.
-- **Le coût en contexte, lui, ne l’est pas.** Atteindre la réponse a demandé une médiane de 71.4 KiB
-  de résultats grep et de fichiers entiers. C’est environ quinze fois les 4.7 à 4.8 KiB de citations
+- **Le coût en contexte, lui, ne l’est pas.** Atteindre la réponse a demandé une médiane de 79.6 KiB
+  de résultats grep et de fichiers entiers. C’est environ dix-sept fois les 4.7 KiB de citations
   compactes et d’un passage développé. Sur une longue tâche, la différence correspond à la fenêtre
   de contexte que l’agent conserve pour le travail lui-même.
 - **grep dit rarement « rien ici ».** 28 des 30 questions hors sujet ont tout de même trouvé des
-  fichiers, que l’agent lirait avant de conclure. Ragmir n’a rien renvoyé pour 23 à 28 de ces 30
+  fichiers, que l’agent lirait avant de conclure. Ragmir n’a rien renvoyé pour 23 à 27 de ces 30
   questions.
 
 La mesure a des limites. Elle porte sur un seul dépôt, des questions en anglais et des fichiers
@@ -115,8 +115,8 @@ Claude peut accéder à vos documents de trois manières. Elles ne conviennent p
 | Où se trouvent les documents | Votre dépôt, sur votre machine | Importés chez Anthropic | Sur votre machine ; seuls les passages lus par Claude en sortent |
 | Comment le texte est trouvé | grep, puis fichiers entiers | Fichiers entiers, ou recherche dans les connaissances du projet quand elles dépassent la fenêtre de contexte | Un index local renvoie des passages classés et cités |
 | PDF et fichiers Office | grep ne peut pas chercher à l’intérieur | Importés comme n’importe quel fichier | Recherchés comme du texte, cités à la page, à la diapositive ou à la cellule |
-| Texte lu par réponse sur ce dépôt | Une médiane de 71.4 KiB | Non mesuré | Une médiane de 4.7 à 4.8 KiB |
-| Questions auxquelles les documents ne répondent pas | grep a tout de même trouvé des fichiers pour 28 sur 30 | Non mesuré | Aucun résultat pour 23 à 28 sur 30 |
+| Texte lu par réponse sur ce dépôt | Une médiane de 79.6 KiB | Non mesuré | Une médiane de 4.7 KiB |
+| Questions auxquelles les documents ne répondent pas | grep a tout de même trouvé des fichiers pour 28 sur 30 | Non mesuré | Aucun résultat pour 23 à 27 sur 30 |
 
 La colonne des applications Claude provient du centre d’aide d’Anthropic, consulté le 27 novembre
 2026 : sur les offres payantes, un projet bascule automatiquement vers la recherche lorsque ses

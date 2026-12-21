@@ -2,12 +2,12 @@
 title: "没有向量数据库、GPU 或 API 密钥的 RAG | Ragmir"
 description: "何时仅靠 BM25 关键词检索，再加上可选的本地嵌入，就足以支撑 RAG。本文说明 Ragmir 默认路径的工作方式、它在自身代码仓库上的实测结果，以及需要权衡的各项取舍。"
 h1: "没有向量数据库的 RAG：何时关键词检索已经足够"
-summary: "RAG 需要的是搜索索引，而不一定是向量数据库服务器。Ragmir 默认的 local-hash 检索会先按 BM25 关键词证据排序，索引是位于项目 .ragmir 文件夹下的嵌入式索引。它不需要嵌入模型、GPU 或 API 密钥。在 Ragmir 自己的代码仓库上，89 个开发者问题中，82% 的答案文件进入前 3，99% 进入前 10。当问题使用的词汇与文档不同时，再添加本地嵌入模型。"
+summary: "RAG 需要的是搜索索引，而不一定是向量数据库服务器。Ragmir 默认的 local-hash 检索会先按 BM25 关键词证据排序，索引是位于项目 .ragmir 文件夹下的嵌入式索引。它不需要嵌入模型、GPU 或 API 密钥。在 Ragmir 自己的代码仓库上，89 个开发者问题中，84% 的答案文件进入前 3，99% 进入前 10。当问题使用的词汇与文档不同时，再添加本地嵌入模型。"
 section: guide
 setup: agents
 translationKey: "rag-without-vector-database"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["agentic-rag", "benchmarks", "local-rag"]
 ---
 
@@ -30,7 +30,7 @@ Ragmir 在一个 Node.js 进程中完成这些工作。解析、索引和检索�
 
 ## 混合检索：BM25 加可选的本地嵌入
 
-使用本地 Transformers 模型时，Ragmir 通过倒数排名融合（`k = 60`，权重相等）合并向量结果与全文结果。该模型通过可选的 `@huggingface/transformers` 对等依赖运行：
+使用本地 Transformers 模型时，Ragmir 通过倒数排名融合（`k = 10`，关键词排名的权重为向量排名的两倍）合并向量结果与全文结果。该模型通过可选的 `@huggingface/transformers` 对等依赖运行：
 
 ```bash
 pnpm add -D @huggingface/transformers
@@ -49,11 +49,11 @@ pnpm exec rgr ingest
 
 ## 实测结果
 
-2026 年 11 月 27 日，`pnpm bench:competitors` 在 Ragmir 代码仓库的 287 个文件上，针对 Ragmir 及其他本地检索库，提出了 89 个开发者问题、30 个无关问题和 40 个相近领域问题。完整的表格、图表和原始报告请见[基准测试](/zh/benchmarks/#与其他检索方案对比)。
+2026 年 12 月 21 日，`pnpm bench:competitors` 在 Ragmir 代码仓库的 305 个文件上，针对 Ragmir 及其他本地检索库，提出了 89 个开发者问题、30 个无关问题和 40 个相近领域问题。完整的表格、图表和原始报告请见[基准测试](/zh/benchmarks/#与其他检索方案对比)。
 
-在不使用任何模型的情况下，Ragmir 将答案文件排进前 3 的比例（82%）高于带嵌入模型的 LangChain.js 流水线（70%）。它对大多数无关问题也不返回任何结果。
+在不使用任何模型的情况下，Ragmir 将答案文件排进前 3 的比例（84%）高于带嵌入模型的 LangChain.js 流水线（70%）。它对大多数无关问题也不返回任何结果。
 
-加入 `mxbai-embed-xsmall-v1` 后，前 3 的比例从 82% 提高到 87%。无关问题与相近领域问题的拒答数量也随之增加。
+加入 `mxbai-embed-xsmall-v1` 后，前 3 的比例从 84% 提高到 87%。无关问题与相近领域问题的拒答数量也随之增加。
 
 ## 需要权衡的取舍
 

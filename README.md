@@ -101,7 +101,7 @@ every occurrence or match a regex: Ragmir returns ranked passages.
   `.ragmir/` folder. A local semantic model is one command away.
 - **Ahead of the usual RAG stacks.** On this repository, the right file reaches the top 3 for 87%
   of developer questions, against 70% for a LangChain.js pipeline and 74% for MiniSearch BM25 with
-  the same embedding model, and Ragmir refuses 28 of 30 off-topic questions, 23 without a model,
+  the same embedding model, and Ragmir refuses 27 of 30 off-topic questions, 23 without a model,
   where they refuse at most 2. Median search takes 36 ms on a 30,171-chunk monorepo
   ([benchmarks](#benchmarks)).
 - **Current, safe to share, the same everywhere.** `rgr doctor` compares the files on disk with the
@@ -397,25 +397,26 @@ indexes returned identical results for all 159 benchmark questions, and GPU vect
 
 ### Against other retrieval stacks
 
-`pnpm bench:competitors` indexes the 287 tracked documentation and source files of this
+`pnpm bench:competitors` indexes the 305 tracked documentation and source files of this
 repository and asks its 89 developer questions plus 30 off-topic and 40 near-domain questions. Every
 vector side uses the same model and vectors (`mxbai-embed-xsmall-v1`); the other stacks read the same
 files split by LangChain's `RecursiveCharacterTextSplitter` (1,000 characters, 200 overlap).
 
 | System | Answer in top 3 | Answer in top 10 | MRR@10 | Off-topic refused | Near-domain refused | Median search |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Ragmir**, hybrid with `mxbai-embed-xsmall-v1` | **87%** | **100%** | 0.658 | **28** of 30 | **13** of 40 | 19.1 ms |
-| **Ragmir**, `local-hash` without a model | **82%** | **99%** | **0.675** | **23** of 30 | **7** of 40 | 17.3 ms |
-| LangChain.js splitter with exact cosine search, as `MemoryVectorStore` | 70% | 93% | 0.581 | 0 of 30 | 0 of 40 | 6.5 ms |
-| Orama hybrid, default similarity 0.8 | 14% | 20% | 0.102 | 2 of 30 | 0 of 40 | 8.5 ms |
-| Orama hybrid, similarity 0.1 | 35% | 71% | 0.303 | 0 of 30 | 0 of 40 | 9.9 ms |
-| MiniSearch BM25 | 74% | 98% | 0.596 | 2 of 30 | 0 of 40 | 1.5 ms |
+| **Ragmir**, hybrid with `mxbai-embed-xsmall-v1` | **87%** | **100%** | **0.702** | **27** of 30 | **13** of 40 | 21.3 ms |
+| **Ragmir**, `local-hash` without a model | **84%** | **99%** | **0.664** | **23** of 30 | **6** of 40 | 16.9 ms |
+| LangChain.js splitter with exact cosine search, as `MemoryVectorStore` | 70% | 93% | 0.581 | 0 of 30 | 0 of 40 | 7.2 ms |
+| Orama hybrid, default similarity 0.8 | 11% | 26% | 0.103 | 2 of 30 | 0 of 40 | 9.8 ms |
+| Orama hybrid, similarity 0.1 | 29% | 63% | 0.270 | 0 of 30 | 0 of 40 | 11.6 ms |
+| MiniSearch BM25 | 74% | 96% | 0.593 | 2 of 30 | 0 of 40 | 2.0 ms |
 
 In-memory libraries answer faster, but they return results for almost every off-topic question,
-and none ranks the answering file as high: it reaches the top 3 for 82 to 87% of questions with Ragmir,
-against 70% with the LangChain.js pipeline and 74% with MiniSearch. Measured on the same machine on
-November 27, 2026; [the benchmark guide](./packages/ragmir-core/benchmarks/README.md) explains every
-setting.
+and none ranks the answering file as high: it reaches the top 3 for 84 to 87% of questions with
+Ragmir, against 70% with the LangChain.js pipeline and 74% with MiniSearch. At the same commit, the
+fusion before Ragmir 6.21 reached 82 to 84%, with an MRR@10 of 0.646 for the hybrid. Measured on
+the same machine on December 21, 2026;
+[the benchmark guide](./packages/ragmir-core/benchmarks/README.md) explains every setting.
 
 ## Where your data goes
 
@@ -457,7 +458,7 @@ cache. Normal retrieval keeps remote model loading disabled.
 ### Choosing an embedding model
 
 Start without one: `local-hash` needs no download and, in the benchmarks above, put the answering
-file in the top 3 for 82% of this repository's developer questions. Add a model when questions use
+file in the top 3 for 84% of this repository's developer questions. Add a model when questions use
 words your sources do not (synonyms, paraphrases, another language) or when refusals should follow
 meaning, not keywords.
 

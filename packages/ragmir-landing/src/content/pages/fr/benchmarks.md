@@ -2,22 +2,22 @@
 title: "Benchmarks de recherche RAG que vous pouvez relancer | Ragmir"
 description: "La recherche de Ragmir mesurée sur son dépôt public face à grep, LangChain.js, Orama et MiniSearch : méthode, résultats datés, rapports bruts et commandes."
 h1: "Benchmarks de recherche RAG que vous pouvez relancer"
-summary: "Sur 89 questions de développeurs portant sur le dépôt public de Ragmir, le code de Ragmir 6.20.0 place un fichier qui répond dans le top 10 pour 99 à 100% d’entre elles, et ne renvoie rien pour 23 à 28 des 30 questions hors sujet. Une première passe grep d’un agent de code classe les fichiers à peu près aussi bien, mais lit une médiane de 71 KiB pour atteindre une réponse, contre moins de 5 KiB via Ragmir. Mesuré le 27 novembre 2026."
+summary: "Sur 89 questions de développeurs portant sur le dépôt public de Ragmir, le code de Ragmir 6.21.0 place un fichier qui répond dans le top 10 pour 99 à 100% d’entre elles, et ne renvoie rien pour 23 à 27 des 30 questions hors sujet. Une première passe grep d’un agent de code classe les fichiers à peu près aussi bien, mais lit une médiane de 80 KiB pour atteindre une réponse, contre moins de 5 KiB via Ragmir. Mesuré le 21 décembre 2026."
 section: benchmark
 setup: agents
 translationKey: "benchmarks"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["claude-code-rag", "rag-without-vector-database", "case-studies/ragmir-repository"]
 highlights:
   - value: "99–100%"
     label: "des 89 questions de développeurs obtiennent un fichier de réponse dans le top 10"
   - value: "4.7 KiB"
-    label: "médiane de texte lu par un agent pour atteindre la réponse, contre 71.4 KiB avec grep"
-  - value: "28 sur 30"
+    label: "médiane de texte lu par un agent pour atteindre la réponse, contre 79.6 KiB avec grep"
+  - value: "27 sur 30"
     label: "questions hors sujet sans résultat avec le modèle hybride, 23 sans modèle"
-  - value: "17.3 ms"
-    label: "recherche médiane sans modèle, et 19.1 ms avec le modèle hybride"
+  - value: "16.9 ms"
+    label: "recherche médiane sans modèle, et 21.3 ms avec le modèle hybride"
 ---
 
 Sur les questions de ce dépôt, Ragmir trouve un fichier qui répond à peu près aussi souvent que
@@ -33,13 +33,13 @@ Les benchmarks ne mesurent que la couche de recherche. Ils vérifient :
 
 Ils ne notent ni les réponses qu’un modèle rédige, ni les actions qu’un agent accomplit.
 
-Chaque chiffre ci-dessous a été mesuré le 27 novembre 2026 au commit `10bb9f6`, qui contient le code
-Core de Ragmir 6.20.0. La machine était un Apple M3 Max unique, avec Node.js 22. Chaque chiffre
+Chaque chiffre ci-dessous a été mesuré le 21 décembre 2026 au commit `c33510a`, qui contient le code
+Core de Ragmir 6.21.0. La machine était un Apple M3 Max unique, avec Node.js 22. Chaque chiffre
 renvoie à son rapport brut.
 
 ## Les questions et les fichiers
 
-Les deux benchmarks indexent les mêmes 287 fichiers suivis par Git dans le dépôt de Ragmir. Ils
+Les deux benchmarks indexent les mêmes 305 fichiers suivis par Git dans le dépôt de Ragmir. Ils
 incluent la documentation, le code source Core, les skills, les sources et messages du site, ainsi
 que les scripts. Les questions sont publiques dans
 [`repository-questions.json`](https://github.com/jcode-works/ragmir/blob/main/packages/ragmir-core/benchmarks/fixtures/repository-questions.json) :
@@ -80,14 +80,14 @@ Les octets comptent le texte que lit le modèle de l’agent.
 
 | Première passe | Réponse dans le top 3 | Réponse dans le top 10 | Réponse atteinte | Médiane d’octets lus pour l’atteindre | Hors sujet refusé | Proche du domaine refusé |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ripgrep 15.2.0, mots de la question, fichiers lus en entier | 85% | 100% | 89 sur 89 | 71.4 KiB | 2 sur 30 | 0 sur 40 |
-| Ragmir MCP, `local-hash` sans modèle | 82% | 99% | 88 sur 89 | 4.7 KiB | 23 sur 30 | 7 sur 40 |
-| Ragmir MCP, hybride avec `mxbai-embed-xsmall-v1` | 87% | 100% | 89 sur 89 | 4.8 KiB | 28 sur 30 | 13 sur 40 |
+| ripgrep 15.2.0, mots de la question, fichiers lus en entier | 85% | 99% | 88 sur 89 | 79.6 KiB | 2 sur 30 | 0 sur 40 |
+| Ragmir MCP, `local-hash` sans modèle | 84% | 99% | 88 sur 89 | 4.7 KiB | 23 sur 30 | 6 sur 40 |
+| Ragmir MCP, hybride avec `mxbai-embed-xsmall-v1` | 87% | 100% | 89 sur 89 | 4.7 KiB | 27 sur 30 | 13 sur 40 |
 
-Rapport brut : [first-pass-2026-11-27.json](/benchmarks/first-pass-2026-11-27.json).
+Rapport brut : [first-pass-2026-12-21.json](/benchmarks/first-pass-2026-12-21.json).
 
 <figure>
-  <img src="/guides/first-pass-chart.webp" alt="Graphiques à barres comparant la première passe de grep et le serveur MCP de Ragmir sur 89 questions de développeurs. Réponse dans le top 3 : grep 85%, Ragmir local-hash 82%, Ragmir hybride 87%. Médiane du texte lu pour atteindre la réponse : grep 71.4 KiB, Ragmir 4.7 et 4.8 KiB. Questions hors sujet refusées sur 30 : grep 2, Ragmir 23 et 28." width="1440" height="1163" loading="lazy" decoding="async">
+  <img src="/guides/first-pass-chart.webp" alt="Graphiques à barres comparant la première passe de grep et le serveur MCP de Ragmir sur 89 questions de développeurs. Réponse dans le top 3 : grep 85%, Ragmir local-hash 84%, Ragmir hybride 87%. Médiane du texte lu pour atteindre la réponse : grep 79.6 KiB, Ragmir 4.7 KiB. Questions hors sujet refusées sur 30 : grep 2, Ragmir 23 et 27." width="1440" height="1163" loading="lazy" decoding="async">
   <figcaption>Le tableau de première passe ci-dessus, tracé à l’échelle.</figcaption>
 </figure>
 
@@ -104,7 +104,7 @@ recherche locale.
 Chaque variante vectorielle utilise la fonction d’embedding de Ragmir avec `mxbai-embed-xsmall-v1`,
 afin que modèles, préfixes et vecteurs soient identiques. Les autres piles lisent les mêmes
 fichiers, découpés par `RecursiveCharacterTextSplitter` de LangChain (1 000 caractères, 200
-caractères de recouvrement, 4 365 fragments).
+caractères de recouvrement, 4 512 fragments).
 
 Orama s’exécute avec sa similarité hybride par défaut de 0.8, et avec 0.1, qui laisse sa partie
 vectorielle classer. La recherche médiane est la médiane de recherches séquentielles à chaud, dans
@@ -112,23 +112,28 @@ un même processus.
 
 | Système | Réponse dans le top 3 | Réponse dans le top 10 | MRR@10 | Hors sujet refusé | Proche du domaine refusé | Recherche médiane |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Ragmir**, hybride avec `mxbai-embed-xsmall-v1` | **87%** | **100%** | 0.658 | **28** sur 30 | **13** sur 40 | 19.1 ms |
-| **Ragmir**, `local-hash` sans modèle | **82%** | **99%** | **0.675** | **23** sur 30 | **7** sur 40 | 17.3 ms |
-| Découpage LangChain.js avec recherche cosinus exacte, en `MemoryVectorStore` | 70% | 93% | 0.581 | 0 sur 30 | 0 sur 40 | 6.5 ms |
-| Orama hybride, similarité par défaut de 0.8 | 14% | 20% | 0.102 | 2 sur 30 | 0 sur 40 | 8.5 ms |
-| Orama hybride, similarité de 0.1 | 35% | 71% | 0.303 | 0 sur 30 | 0 sur 40 | 9.9 ms |
-| MiniSearch BM25 | 74% | 98% | 0.596 | 2 sur 30 | 0 sur 40 | 1.5 ms |
+| **Ragmir**, hybride avec `mxbai-embed-xsmall-v1` | **87%** | **100%** | **0.702** | **27** sur 30 | **13** sur 40 | 21.3 ms |
+| **Ragmir**, `local-hash` sans modèle | **84%** | **99%** | **0.664** | **23** sur 30 | **6** sur 40 | 16.9 ms |
+| Découpage LangChain.js avec recherche cosinus exacte, en `MemoryVectorStore` | 70% | 93% | 0.581 | 0 sur 30 | 0 sur 40 | 7.2 ms |
+| Orama hybride, similarité par défaut de 0.8 | 11% | 26% | 0.103 | 2 sur 30 | 0 sur 40 | 9.8 ms |
+| Orama hybride, similarité de 0.1 | 29% | 63% | 0.270 | 0 sur 30 | 0 sur 40 | 11.6 ms |
+| MiniSearch BM25 | 74% | 96% | 0.593 | 2 sur 30 | 0 sur 40 | 2.0 ms |
 
-Rapport brut : [competitors-2026-11-27.json](/benchmarks/competitors-2026-11-27.json).
+Rapport brut : [competitors-2026-12-21.json](/benchmarks/competitors-2026-12-21.json).
 
 <figure>
-  <img src="/guides/competitors-chart.webp" alt="Graphiques à barres comparant Ragmir à d’autres bibliothèques de recherche locale sur 89 questions de développeurs et 30 questions hors sujet. Réponse dans le top 3 : Ragmir hybride 87%, Ragmir local-hash 82%, MiniSearch BM25 74%, magasin en mémoire LangChain.js 70%, Orama similarité 0.1 35%, Orama par défaut 14%. Questions hors sujet refusées sur 30 : 28, 23, 2, 0, 0 et 2. Recherche médiane : 19.1, 17.3, 1.5, 6.5, 9.9 et 8.5 ms." width="1440" height="1703" loading="lazy" decoding="async">
+  <img src="/guides/competitors-chart.webp" alt="Graphiques à barres comparant Ragmir à d’autres bibliothèques de recherche locale sur 89 questions de développeurs et 30 questions hors sujet. Réponse dans le top 3 : Ragmir hybride 87%, Ragmir local-hash 84%, MiniSearch BM25 74%, magasin en mémoire LangChain.js 70%, Orama similarité 0.1 29%, Orama par défaut 11%. Questions hors sujet refusées sur 30 : 27, 23, 2, 0, 0 et 2. Recherche médiane : 21.3, 16.9, 2.0, 7.2, 11.6 et 9.8 ms." width="1440" height="1703" loading="lazy" decoding="async">
   <figcaption>Le tableau ci-dessus, tracé à l’échelle : les bibliothèques cherchent plus vite, mais Ragmir classe mieux les réponses et ne renvoie rien pour la plupart des questions hors sujet.</figcaption>
 </figure>
 
 Les bibliothèques en mémoire répondent plus vite. Elles renvoient aussi des résultats pour presque
 toutes les questions hors sujet, et aucune ne place aussi souvent un fichier qui répond dans le top
 3.
+
+Ragmir 6.21 place les rangs par mots-clés en tête de sa fusion. Au même commit, l’ancienne fusion
+plaçait un fichier qui répond dans le top 3 pour 84% des questions avec le modèle hybride, et pour
+82% sans modèle, avec un MRR@10 de 0.646 et 0.666. Le [guide de configuration](/docs/configuration/)
+donne les mesures à l’origine de ce changement.
 
 ## Résultats sur des corpus privés
 
@@ -148,7 +153,7 @@ documents.
 
 ## Reproduire la mesure
 
-Depuis une copie du dépôt Ragmir au commit `10bb9f6`, à sa racine :
+Depuis une copie du dépôt Ragmir au commit `c33510a`, à sa racine :
 
 ```bash
 pnpm install --frozen-lockfile

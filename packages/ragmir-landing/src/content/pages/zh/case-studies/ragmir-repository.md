@@ -2,12 +2,12 @@
 title: "代码库 RAG 案例：Ragmir 自身的代码仓库 | Ragmir"
 description: "Ragmir 代码仓库如何为自身的代码与文档建立索引，供编程智能体使用。本文介绍已提交的配置、日常命令、89 个开发者问题上的检索结果，以及这一做法尚存的局限与不足之处。"
 h1: "Ragmir 自己的代码仓库如何使用 Ragmir"
-summary: "Ragmir 的代码仓库通过已提交的 ragmir.config.json 为自身的代码与文档建立索引，编程智能体在依赖记忆或大范围扫描文件之前，会先查询这个知识库。2026 年 11 月 27 日，在 89 个开发者问题中，有 88 或 89 个问题的答案文件进入了前 10，智能体读取不足 5 KiB 即可找到它。对于 Ragmir 并不具备的功能，大多数问题仍会返回段落。"
+summary: "Ragmir 的代码仓库通过已提交的 ragmir.config.json 为自身的代码与文档建立索引，编程智能体在依赖记忆或大范围扫描文件之前，会先查询这个知识库。2026 年 12 月 21 日，在 89 个开发者问题中，有 88 或 89 个问题的答案文件进入了前 10，智能体读取不足 5 KiB 即可找到它。对于 Ragmir 并不具备的功能，大多数问题仍会返回段落。"
 section: case-study
 setup: agents
 translationKey: "case-studies/ragmir-repository"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["benchmarks", "agentic-rag", "rag-without-vector-database"]
 ---
 
@@ -119,15 +119,15 @@ pnpm rgr search "<focused query>" --compact
 
 ## 结果
 
-该仓库使用两项公开基准，在其 287 个受跟踪文件上进行自我测量。这是基准测试自身的源文件列表，与 `ragmir.config.json` 接近但并不完全相同。
+该仓库使用两项公开基准，在其 305 个受跟踪文件上进行自我测量。这是基准测试自身的源文件列表，与 `ragmir.config.json` 接近但并不完全相同。
 
-本次运行于 2026 年 11 月 27 日进行，基于提交 `10bb9f6`（Ragmir 6.20.0 的 Core 代码），硬件为 Apple M3 Max：
+本次运行于 2026 年 12 月 21 日进行，基于提交 `c33510a`（Ragmir 6.21.0 的 Core 代码），硬件为 Apple M3 Max：
 
 | 检索方式 | 答案进入前 3 | 答案进入前 10 | 智能体抵达答案所读取的中位字节数 | 无关问题拒答 | 相近领域问题拒答 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ragmir，与 `mxbai-embed-xsmall-v1` 混合检索 | 87% | 100% | 4.8 KiB | 30 中 28 | 40 中 13 |
-| Ragmir，`local-hash`，无需模型 | 82% | 99% | 4.7 KiB | 30 中 23 | 40 中 7 |
-| 以问题词进行 ripgrep，整文件读取 | 85% | 100% | 71.4 KiB | 30 中 2 | 40 中 0 |
+| Ragmir，与 `mxbai-embed-xsmall-v1` 混合检索 | 87% | 100% | 4.7 KiB | 30 中 27 | 40 中 13 |
+| Ragmir，`local-hash`，无需模型 | 84% | 99% | 4.7 KiB | 30 中 23 | 40 中 6 |
+| 以问题词进行 ripgrep，整文件读取 | 85% | 99% | 79.6 KiB | 30 中 2 | 40 中 0 |
 
 [基准测试页面](/zh/benchmarks/)提供以下内容：
 
@@ -138,7 +138,7 @@ pnpm rgr search "<focused query>" --compact
 
 ## 未奏效之处与局限
 
-- **相近领域问题。** 使用模型时，在 40 个关于 Ragmir 所缺功能的问题中，仍有 27 个返回了段落。使用 `local-hash` 时，则有 33 个返回了段落。智能体必须自行核实所读内容是否回答了问题。
+- **相近领域问题。** 使用模型时，在 40 个关于 Ragmir 所缺功能的问题中，仍有 27 个返回了段落。使用 `local-hash` 时，则有 34 个返回了段落。智能体必须自行核实所读内容是否回答了问题。
 - **在这里，grep 的排序同样出色。** 该仓库的问题与其文件共享词汇，因此 grep 的首轮扫描找到答案文件的频率同样高。Ragmir 在此语料上的收益在于它节省的上下文，以及对无关问题返回的空结果，而不在于排序。
 - **本地维护。** 每台工作站都用 `pnpm rgr ingest` 建立各自的索引，而且 Core 变更后，MCP 服务器需要重新构建 Core。
 

@@ -7,7 +7,7 @@ section: guide
 setup: local
 translationKey: "local-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["self-hosted-rag", "air-gapped-rag", "rag-citations", "local-vs-cloud-rag"]
 ---
 
@@ -181,7 +181,7 @@ El script realiza una sola pasada de recuperación. No es un agente autónomo. A
 
 ## RAG local en CPU, y cuándo añadir un modelo
 
-`local-hash` ordena primero la evidencia por palabras clave BM25 y se ejecuta en CPU. En el propio repositorio de Ragmir, colocó un archivo de respuesta entre los 3 primeros en el 82 % de 89 preguntas de desarrolladores, y entre los 10 primeros en el 99 %, sin ningún modelo ([benchmarks](/es/benchmarks/), medido el 27 de noviembre de 2026). Ejecuta `rgr evaluate` con tus propias preguntas antes de confiar en una cifra.
+`local-hash` ordena primero la evidencia por palabras clave BM25 y se ejecuta en CPU. En el propio repositorio de Ragmir, colocó un archivo de respuesta entre los 3 primeros en el 84 % de 89 preguntas de desarrolladores, y entre los 10 primeros en el 99 %, sin ningún modelo ([benchmarks](/es/benchmarks/), medido el 21 de diciembre de 2026). Ejecuta `rgr evaluate` con tus propias preguntas antes de confiar en una cifra.
 
 Añade un modelo semántico cuando las preguntas usen palabras que tus documentos no usan: sinónimos, paráfrasis u otro idioma.
 

@@ -5,7 +5,14 @@ import {
   lexicalDocument,
   lexicalDocumentScore,
 } from "./lexical-scoring.js"
-import { identifierParts, normalizeForMatch, shareStem, stemPrefix, tokenize } from "./text.js"
+import {
+  identifierParts,
+  isDottedAbbreviation,
+  normalizeForMatch,
+  shareStem,
+  stemPrefix,
+  tokenize,
+} from "./text.js"
 import { memoizeByText } from "./text-memo.js"
 import type { EmbeddingProvider, FormulationContribution, RetrievalProfile } from "./types.js"
 
@@ -39,7 +46,7 @@ export interface FormulationList<Row extends RankingRow> {
 }
 
 export interface RankingPolicy {
-  version: 11
+  version: 12
   embeddingProvider: EmbeddingProvider
   /** Semantic model whose calibrated evidence profile applies; null for local-hash. */
   embeddingModel: string | null
@@ -99,8 +106,15 @@ interface EvidenceProfile {
   weakEvidenceCoverage: number
 }
 
-const RRF_K = 60
-const RRF_SEMANTIC_VECTOR_WEIGHT = 1
+// Reciprocal-rank fusion constant. The customary k = 60 flattens rank differences, so the passage a
+// channel ranked first barely led its tenth. On golden sets from three corpora (an English monorepo,
+// French office documents, and a product codebase), k = 10 put the right file first more often with
+// local-hash on all three and, on average, with both calibrated models.
+const RRF_K = 10
+// Keyword ranks lead semantic ones: at equal weights, the vector neighbors of a question's common
+// words crowded out the passages that hold its rarer ones. Half weight raised MRR@10 on three of the
+// four model indexes measured and kept the fourth within 0.02.
+const RRF_SEMANTIC_VECTOR_WEIGHT = 0.5
 // The local-hash vector is another lexical signal without inverse document frequency. At full RRF
 // weight it lifted common-word matches above BM25 evidence on code and document corpora, so it only
 // breaks ties and backfills rows that the full-text index did not return.
@@ -227,7 +241,7 @@ export function rankingPolicyFor(
       DEFAULT_TRANSFORMERS_PROFILE)
     : LOCAL_HASH_PROFILE
   return {
-    version: 11,
+    version: 12,
     embeddingProvider,
     embeddingModel: semantic ? (embeddingModel ?? null) : null,
     retrievalProfile,
@@ -248,20 +262,25 @@ export function rankingPolicyFingerprint(policy: RankingPolicy): string {
   return createHash("sha256").update(JSON.stringify(policy)).digest("hex")
 }
 
+// The candidate depth was sized for k = 60 and kept when k moved to 10: the fusion measurements ran
+// at this depth, and it stays above the bound below for every provider.
+const FUSION_DEPTH_BASE = 60
+
 /**
  * Per-list depth at which reciprocal-rank fusion cannot lift a row that is absent from every
  * candidate list above the demand-th fused row: such a row scores at most
- * 2 / (RRF_K + depth + 1), while at least demand rows score 1 / (RRF_K + demand) or more.
+ * (vectorWeight + lexicalWeight) / (RRF_K + depth + 1), while at least demand rows score
+ * lexicalWeight / (RRF_K + demand) or more.
  */
 export function fusionCandidateDepth(demand: number): number {
-  return RRF_K + 2 * demand
+  return FUSION_DEPTH_BASE + 2 * demand
 }
 
 export function queryEvidence(query: string): QueryEvidence {
   const tokens = tokenize(query).filter((token) => !LOW_INFORMATION_WORDS.has(token))
   const compoundAnchors = [...query.matchAll(IDENTIFIER_PATTERN)]
     .map((match) => match[0])
-    .filter((anchor) => /[\d_./]/u.test(anchor))
+    .filter((anchor) => /[\d_./]/u.test(anchor) && !isDottedAbbreviation(anchor))
     .map(normalizeAnchor)
   const tokenAnchors = tokens.filter(
     (token) =>
@@ -745,16 +764,49 @@ export function tokensAreLexicallyRelated(queryToken: string, textToken: string)
   return trigramDiceSimilarity(queryToken, textToken) >= MIN_TRIGRAM_DICE_SIMILARITY
 }
 
+/**
+ * Dot-separated parts of a qualified member name such as `push_subscription.fcm_token` or
+ * `payments.capture.status`, or null for any other anchor. Sources rarely write such a name whole:
+ * a schema declares a table and its columns apart, and a class its methods.
+ */
+function qualifiedNameParts(anchor: string): string[] | null {
+  if (!anchor.includes(".") || /[-/]/u.test(anchor)) {
+    return null
+  }
+  const parts = anchor.split(".")
+  return parts.every((part) => part.length >= 2 && /\p{L}/u.test(part)) ? parts : null
+}
+
 function lexicalEvidenceMatcher(evidence: QueryEvidence): (text: string) => boolean {
   if (evidence.anchors.length > 0) {
     const standaloneAnchors = evidence.anchors.filter((anchor) => !/[-_./]/u.test(anchor))
+    const qualifiedNames = evidence.anchors.flatMap((anchor) => {
+      const parts = qualifiedNameParts(anchor)
+      return parts === null ? [] : [parts]
+    })
     return (text) => {
-      for (const match of normalizeAnchor(text).matchAll(IDENTIFIER_PATTERN)) {
-        if (evidence.anchors.some((anchor) => identifiersAreRelated(anchor, match[0]))) return true
+      const identifiers = [...normalizeAnchor(text).matchAll(IDENTIFIER_PATTERN)].map(
+        (match) => match[0],
+      )
+      if (
+        identifiers.some((identifier) =>
+          evidence.anchors.some((anchor) => identifiersAreRelated(anchor, identifier)),
+        )
+      ) {
+        return true
       }
-      if (standaloneAnchors.length === 0) return false
-      const textTokens = tokenize(text)
-      return standaloneAnchors.some((anchor) => textTokens.includes(anchor))
+      if (standaloneAnchors.length === 0 && qualifiedNames.length === 0) return false
+      // A number or code also stands inside a compound, as the year does in the date 18.05.2026,
+      // and each part of a qualified name may stand on its own, as `fcm_token` does in a schema.
+      const words = new Set([
+        ...tokenize(text),
+        ...identifiers.flatMap((identifier) => identifier.split(/[-_./]/u)),
+        ...identifiers.flatMap((identifier) => identifier.split(/[-./]/u)),
+      ])
+      return (
+        standaloneAnchors.some((anchor) => words.has(anchor)) ||
+        qualifiedNames.some((parts) => parts.every((part) => words.has(part)))
+      )
     }
   }
   const queryTokens = new Set(evidence.tokens)

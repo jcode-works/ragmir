@@ -2,12 +2,12 @@
 title: "Étude de cas : RAG sur le code, le dépôt de Ragmir | Ragmir"
 description: "Comment le dépôt de Ragmir indexe son code et sa documentation pour les agents : configuration versionnée, commandes, résultats sur 89 questions et limites."
 h1: "Comment le dépôt de Ragmir utilise Ragmir"
-summary: "Le dépôt de Ragmir indexe son propre code et sa documentation avec un ragmir.config.json versionné, et les agents de code interrogent cette base avant de s’appuyer sur leur mémoire ou de parcourir largement les fichiers. Le 27 novembre 2026, un fichier de réponse figurait dans le top 10 pour 88 ou 89 des 89 questions de développeurs, et un agent a lu moins de 5 KiB pour l’atteindre. La plupart des questions sur des fonctions que Ragmir n’a pas renvoient tout de même des passages."
+summary: "Le dépôt de Ragmir indexe son propre code et sa documentation avec un ragmir.config.json versionné, et les agents de code interrogent cette base avant de s’appuyer sur leur mémoire ou de parcourir largement les fichiers. Le 21 décembre 2026, un fichier de réponse figurait dans le top 10 pour 88 ou 89 des 89 questions de développeurs, et un agent a lu moins de 5 KiB pour l’atteindre. La plupart des questions sur des fonctions que Ragmir n’a pas renvoient tout de même des passages."
 section: case-study
 setup: agents
 translationKey: "case-studies/ragmir-repository"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["benchmarks", "agentic-rag", "rag-without-vector-database"]
 ---
 
@@ -145,17 +145,17 @@ résultat :
 
 ## Résultats
 
-Le dépôt se mesure avec deux benchmarks publics sur 287 de ses fichiers suivis. Il s’agit de la
+Le dépôt se mesure avec deux benchmarks publics sur 305 de ses fichiers suivis. Il s’agit de la
 liste de sources propre au benchmark, proche de `ragmir.config.json` sans lui être identique.
 
-L’exécution a eu lieu le 27 novembre 2026, au commit `10bb9f6` (code Core de Ragmir 6.20.0), sur un
+L’exécution a eu lieu le 21 décembre 2026, au commit `c33510a` (code Core de Ragmir 6.21.0), sur un
 Apple M3 Max :
 
 | Recherche | Réponse dans le top 3 | Réponse dans le top 10 | Taille médiane lue par un agent pour l’atteindre | Hors sujet refusées | Même domaine refusées |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ragmir, hybride avec `mxbai-embed-xsmall-v1` | 87 % | 100 % | 4,8 KiB | 28 sur 30 | 13 sur 40 |
-| Ragmir, `local-hash` sans modèle | 82 % | 99 % | 4,7 KiB | 23 sur 30 | 7 sur 40 |
-| ripgrep sur les mots de la question, fichiers lus en entier | 85 % | 100 % | 71,4 KiB | 2 sur 30 | 0 sur 40 |
+| Ragmir, hybride avec `mxbai-embed-xsmall-v1` | 87 % | 100 % | 4,7 KiB | 27 sur 30 | 13 sur 40 |
+| Ragmir, `local-hash` sans modèle | 84 % | 99 % | 4,7 KiB | 23 sur 30 | 6 sur 40 |
+| ripgrep sur les mots de la question, fichiers lus en entier | 85 % | 99 % | 79,6 KiB | 2 sur 30 | 0 sur 40 |
 
 La [page des benchmarks](/fr/benchmarks/) donne :
 
@@ -167,7 +167,7 @@ La [page des benchmarks](/fr/benchmarks/) donne :
 ## Ce qui n’a pas fonctionné, et les limites
 
 - **Questions du même domaine.** Avec le modèle, 27 des 40 questions sur des fonctions que Ragmir
-  n’a pas renvoient tout de même des passages. Avec `local-hash`, 33 sur 40 le font. Un agent doit
+  n’a pas renvoient tout de même des passages. Avec `local-hash`, 34 sur 40 le font. Un agent doit
   vérifier que ce qu’il lit répond à la question.
 - **Grep classe tout aussi bien ici.** Les questions du dépôt partagent des mots avec ses fichiers :
   une première passe avec grep trouve donc un fichier de réponse aussi souvent. Sur ce corpus, le

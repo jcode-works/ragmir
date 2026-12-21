@@ -7,7 +7,7 @@ section: guide
 setup: agents
 translationKey: "agentic-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["rag-without-vector-database", "case-studies/ragmir-repository", "benchmarks", "mcp-rag-server"]
 ---
 
@@ -47,7 +47,7 @@ En clair, la boucle décrite dans la documentation de Ragmir :
 - **Un contexte borné.** La recherche renvoie par défaut trois citations compactes, dans un budget de sortie de 32 Ko par appel. Les passages déjà renvoyés dans la session reviennent sous forme de courts stubs `seen`, afin qu’une seconde recherche consacre son budget aux nouvelles preuves.
 - **Développement à la demande.** `ragmir_expand` renvoie une citation avec ses voisins, jusqu’à cinq citations à la fois, et un `nextCitation` pour lire un long document jusqu’au bout.
 - **Des signaux exploitables par l’agent.** Un résultat vide signifie que la base ne contient aucune preuve pour la question. `weakEvidence` signale un appui fragile, `sourceStatus` signale un fichier modifié depuis l’indexation (`ragmir_ingest` rafraîchit l’index). Un avertissement nomme les mots de la question qu’aucun passage indexé ne contient.
-- **Questions hors sujet.** Sur le dépôt de Ragmir, 23 à 28 questions hors sujet sur 30 n’ont renvoyé aucun résultat le 27 novembre 2026 ([benchmarks](/fr/benchmarks/)).
+- **Questions hors sujet.** Sur le dépôt de Ragmir, 23 à 27 questions hors sujet sur 30 n’ont renvoyé aucun résultat le 21 décembre 2026 ([benchmarks](/fr/benchmarks/)).
 
 Une recherche avec formulations, telle que l’agent l’envoie :
 

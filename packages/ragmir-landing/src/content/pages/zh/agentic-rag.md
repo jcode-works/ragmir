@@ -7,7 +7,7 @@ section: guide
 setup: agents
 translationKey: "agentic-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["rag-without-vector-database", "case-studies/ragmir-repository", "benchmarks", "mcp-rag-server"]
 ---
 
@@ -47,7 +47,7 @@ Ragmir 文档描述的循环包含五个步骤：
 - **有界的上下文。** 默认情况下，每次调用的输出预算为 32 KB，搜索返回三条精简引用。会话中已返回过的段落会以简短的 `seen` 占位形式返回。随后的第二次搜索会把预算用在新的证据上。
 - **按需展开。** `ragmir_expand` 返回一条引用及其相邻内容，一次最多可展开五条引用，并返回 `nextCitation`，用于逐段阅读长文档。
 - **智能体可据以行动的信号。** 空结果表示知识库中没有该问题的证据。`weakEvidence` 标记支持薄弱。`sourceStatus` 标记自索引以来已变更的文件（`ragmir_ingest` 会刷新索引）。提示会指出问题中哪些词没有出现在任何已索引段落中。
-- **无关问题。** 在 Ragmir 自身的代码仓库上，2026 年 11 月 27 日，30 个无关问题中有 23 至 28 个没有返回任何结果（[基准测试](/zh/benchmarks/)）。
+- **无关问题。** 在 Ragmir 自身的代码仓库上，2026 年 12 月 21 日，30 个无关问题中有 23 至 27 个没有返回任何结果（[基准测试](/zh/benchmarks/)）。
 
 智能体发送的、包含多种表述的一次搜索：
 

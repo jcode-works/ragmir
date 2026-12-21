@@ -7,7 +7,7 @@ section: guide
 setup: local
 translationKey: "local-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["self-hosted-rag", "air-gapped-rag", "rag-citations", "local-vs-cloud-rag"]
 ---
 
@@ -181,7 +181,7 @@ node answer.mjs "gemma4:12b-it-qat" "How do I run Ragmir on a server without int
 
 ## 在 CPU 上运行本地 RAG，以及何时加入模型
 
-`local-hash` 首先按 BM25 关键词证据进行排序，并在 CPU 上运行。在 Ragmir 自己的仓库中，不使用模型时，89 个开发者问题中有 82% 把答案文件排在前 3 名。排在前 10 名的比例为 99%（[基准测试](/zh/benchmarks/)，测量于 2026 年 11 月 27 日）。在依赖任何数字之前，请先用你自己的问题运行 `rgr evaluate`。
+`local-hash` 首先按 BM25 关键词证据进行排序，并在 CPU 上运行。在 Ragmir 自己的仓库中，不使用模型时，89 个开发者问题中有 84% 把答案文件排在前 3 名。排在前 10 名的比例为 99%（[基准测试](/zh/benchmarks/)，测量于 2026 年 12 月 21 日）。在依赖任何数字之前，请先用你自己的问题运行 `rgr evaluate`。
 
 当问题使用的词语与文档不同时，请加入语义模型。这包括同义词、改写的说法以及其他语言。
 

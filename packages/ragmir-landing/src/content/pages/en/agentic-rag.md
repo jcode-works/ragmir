@@ -7,7 +7,7 @@ section: guide
 setup: agents
 translationKey: "agentic-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["rag-without-vector-database", "case-studies/ragmir-repository", "benchmarks", "mcp-rag-server"]
 ---
 
@@ -67,8 +67,8 @@ The loop that Ragmir's docs describe has five steps:
   question. `weakEvidence` marks thin support. `sourceStatus` marks a file changed since indexing
   (`ragmir_ingest` refreshes the index). A notice names the question's words that no indexed
   passage holds.
-- **Off-topic questions.** On Ragmir's own repository, 23 to 28 of 30 off-topic questions returned
-  nothing on November 27, 2026 ([benchmarks](/benchmarks/)).
+- **Off-topic questions.** On Ragmir's own repository, 23 to 27 of 30 off-topic questions returned
+  nothing on December 21, 2026 ([benchmarks](/benchmarks/)).
 
 One search with formulations, as the agent sends it:
 

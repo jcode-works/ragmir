@@ -7,7 +7,7 @@ section: comparison
 setup: agents
 translationKey: "compare/claude-vs-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["claude-code-rag", "local-vs-cloud-rag", "integrations/claude-code", "benchmarks"]
 ---
 
@@ -23,13 +23,13 @@ el camino.
 | Cómo encuentra el texto | grep y find, y después archivos completos | Archivos completos, o una búsqueda en el conocimiento del proyecto cuando superan la ventana de contexto | Un índice local devuelve pasajes ordenados con citas |
 | PDF, archivos de Office y escaneos | Se abren uno a uno; grep no puede buscar dentro de ellos | Se suben como cualquier otro archivo | Se buscan como texto, con cita a la página, la diapositiva o la celda; los escaneos, con OCR local |
 | Adónde van los documentos | Claude los lee en tu equipo y envía a su proveedor de modelos lo que lee | Se suben a Anthropic | El índice se queda en tu equipo; Claude recibe los pasajes que lee |
-| Texto leído por respuesta | Una mediana de 71,4 KiB con una primera pasada de grep | No medido | Una mediana de 4,7 a 4,8 KiB |
-| Preguntas que los documentos no responden | grep seguía encontrando archivos en 28 de 30 | No medido | No se devuelve nada en 23 a 28 de 30 |
+| Texto leído por respuesta | Una mediana de 79,6 KiB con una primera pasada de grep | No medido | Una mediana de 4,7 KiB |
+| Preguntas que los documentos no responden | grep seguía encontrando archivos en 28 de 30 | No medido | No se devuelve nada en 23 a 27 de 30 |
 
 Las filas medidas proceden de 89 preguntas de desarrolladores sobre el propio repositorio de Ragmir,
-ejecutadas el 27 de noviembre de 2026; [Claude Code y RAG](/es/claude-code-rag/) explica el método y
+ejecutadas el 21 de diciembre de 2026; [Claude Code y RAG](/es/claude-code-rag/) explica el método y
 muestra todos los resultados. La columna del proyecto procede del centro de ayuda de Anthropic,
-consultado el mismo día: en los planes de pago, un proyecto pasa a la recuperación automáticamente
+consultado el 27 de noviembre de 2026: en los planes de pago, un proyecto pasa a la recuperación automáticamente
 cuando su conocimiento se acerca a la ventana de contexto ([RAG para
 proyectos](https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects)).
 

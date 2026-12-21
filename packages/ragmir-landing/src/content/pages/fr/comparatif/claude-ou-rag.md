@@ -7,7 +7,7 @@ section: comparison
 setup: agents
 translationKey: "compare/claude-vs-rag"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["claude-code-rag", "local-vs-cloud-rag", "integrations/claude-code", "benchmarks"]
 ---
 
@@ -23,13 +23,13 @@ le trajet de vos documents avant d’atteindre Claude.
 | Comment il trouve le texte | grep et find, puis fichiers entiers | Fichiers entiers, ou recherche dans les connaissances du projet une fois qu’ils dépassent la fenêtre de contexte | Un index local renvoie des passages classés, avec citations |
 | PDF, fichiers Office, scans | Ouverts un par un ; grep ne peut pas chercher à l’intérieur | Importés comme n’importe quel fichier | Recherchés comme du texte, cités à la page, à la diapositive ou à la cellule ; scans via l’OCR local |
 | Où vont les documents | Claude les lit sur votre machine et envoie ce qu’il lit à son fournisseur de modèle | Importés chez Anthropic | L’index reste sur votre machine ; Claude reçoit les passages qu’il lit |
-| Texte lu par réponse | Une médiane de 71,4 Kio avec un premier passage grep | Non mesuré | Une médiane de 4,7 à 4,8 Kio |
-| Questions auxquelles les documents ne répondent pas | grep trouvait encore des fichiers pour 28 questions sur 30 | Non mesuré | Aucun résultat pour 23 à 28 questions sur 30 |
+| Texte lu par réponse | Une médiane de 79,6 Kio avec un premier passage grep | Non mesuré | Une médiane de 4,7 Kio |
+| Questions auxquelles les documents ne répondent pas | grep trouvait encore des fichiers pour 28 questions sur 30 | Non mesuré | Aucun résultat pour 23 à 27 questions sur 30 |
 
 Les lignes mesurées proviennent de 89 questions de développeurs posées sur le dépôt de Ragmir
-lui-même, exécutées le 27 novembre 2026 ; [Claude Code et RAG](/fr/claude-code-rag/) présente la
+lui-même, exécutées le 21 décembre 2026 ; [Claude Code et RAG](/fr/claude-code-rag/) présente la
 méthode et l’ensemble des résultats. La colonne projet provient du centre d’aide d’Anthropic,
-consulté le même jour : sur les offres payantes, un projet bascule automatiquement vers la recherche
+consulté le 27 novembre 2026 : sur les offres payantes, un projet bascule automatiquement vers la recherche
 lorsque ses connaissances approchent la fenêtre de contexte
 ([RAG pour les projets](https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects)).
 

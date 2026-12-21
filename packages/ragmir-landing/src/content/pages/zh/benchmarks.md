@@ -2,22 +2,22 @@
 title: "可复现的 RAG 检索基准测试 | Ragmir"
 description: "在 Ragmir 的公开代码仓库上测量其检索表现，并与 grep、LangChain.js、Orama 和 MiniSearch 对比：涵盖测试方法、带日期的结果、原始报告和可执行的命令。"
 h1: "可以复现的 RAG 检索基准测试"
-summary: "针对 Ragmir 公开代码仓库的 89 个开发者问题，Ragmir 6.20.0 的代码让 99% 至 100% 的问题在前 10 条结果中命中可回答的文件；在 30 个无关问题中，有 23 至 28 个没有返回任何结果。编程智能体用 grep 进行首轮检索时，文件排序质量大致相当，但需要读取中位数 71 KiB 的文本才能找到答案；通过 Ragmir 则不到 5 KiB。测量时间为 2026 年 11 月 27 日。"
+summary: "针对 Ragmir 公开代码仓库的 89 个开发者问题，Ragmir 6.21.0 的代码让 99% 至 100% 的问题在前 10 条结果中命中可回答的文件；在 30 个无关问题中，有 23 至 27 个没有返回任何结果。编程智能体用 grep 进行首轮检索时，文件排序质量大致相当，但需要读取中位数 80 KiB 的文本才能找到答案；通过 Ragmir 则不到 5 KiB。测量时间为 2026 年 12 月 21 日。"
 section: benchmark
 setup: agents
 translationKey: "benchmarks"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2026-12-21
 related: ["claude-code-rag", "rag-without-vector-database", "case-studies/ragmir-repository"]
 highlights:
   - value: "99–100%"
     label: "89 个开发者问题中，答案文件进入前 10 条的比例"
   - value: "4.7 KiB"
-    label: "智能体为找到答案而读取的文本中位数，使用 grep 时为 71.4 KiB"
-  - value: "30 中 28"
+    label: "智能体为找到答案而读取的文本中位数，使用 grep 时为 79.6 KiB"
+  - value: "30 中 27"
     label: "无关问题返回空结果（使用混合模型），不使用模型时为 23 个"
-  - value: "17.3 ms"
-    label: "不使用模型时的搜索耗时中位数，使用混合模型时为 19.1 ms"
+  - value: "16.9 ms"
+    label: "不使用模型时的搜索耗时中位数，使用混合模型时为 21.3 ms"
 ---
 
 在本代码仓库的问题上，Ragmir 找到可回答文件的频率与 grep 大致相当。它为此读取的文本要少得多，并且对大多数无关问题不返回任何结果。
@@ -31,11 +31,11 @@ highlights:
 
 它们不评估模型撰写的答案，也不评估智能体采取的行动。
 
-以下每个数字都在 2026 年 11 月 27 日于提交 `10bb9f6` 上测得，该提交包含 Ragmir 6.20.0 的 Core 代码。测试机器为一台 Apple M3 Max，运行 Node.js 22。每个数字都链接到其原始报告。
+以下每个数字都在 2026 年 12 月 21 日于提交 `c33510a` 上测得，该提交包含 Ragmir 6.21.0 的 Core 代码。测试机器为一台 Apple M3 Max，运行 Node.js 22。每个数字都链接到其原始报告。
 
 ## 问题与文件
 
-两个基准测试索引的都是 Ragmir 代码仓库中同样的 287 个受 Git 跟踪的文件。这些文件包括文档、Core 源代码、技能、落地页的源代码和文案，以及脚本。问题公开于 [`repository-questions.json`](https://github.com/jcode-works/ragmir/blob/main/packages/ragmir-core/benchmarks/fixtures/repository-questions.json)：
+两个基准测试索引的都是 Ragmir 代码仓库中同样的 305 个受 Git 跟踪的文件。这些文件包括文档、Core 源代码、技能、落地页的源代码和文案，以及脚本。问题公开于 [`repository-questions.json`](https://github.com/jcode-works/ragmir/blob/main/packages/ragmir-core/benchmarks/fixtures/repository-questions.json)：
 
 - **89 个开发者问题**，每个问题都列出了所有能回答它的文件。
 - **30 个无关问题**，涉及体育、烹饪、天气或无意义内容，应当不返回任何结果。
@@ -65,14 +65,14 @@ Ragmir 一侧为每个问题新建一个会话，运行其 MCP 服务器：
 
 | 首轮检索 | 前 3 条命中答案 | 前 10 条命中答案 | 找到答案 | 找到答案所读字节数的中位数 | 无关问题被拒绝 | 近域问题被拒绝 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ripgrep 15.2.0，按问题词检索，整文件读取 | 85% | 100% | 89 中 89 | 71.4 KiB | 30 中 2 | 40 中 0 |
-| Ragmir MCP，不使用模型的 `local-hash` | 82% | 99% | 89 中 88 | 4.7 KiB | 30 中 23 | 40 中 7 |
-| Ragmir MCP，混合模式，使用 `mxbai-embed-xsmall-v1` | 87% | 100% | 89 中 89 | 4.8 KiB | 30 中 28 | 40 中 13 |
+| ripgrep 15.2.0，按问题词检索，整文件读取 | 85% | 99% | 89 中 88 | 79.6 KiB | 30 中 2 | 40 中 0 |
+| Ragmir MCP，不使用模型的 `local-hash` | 84% | 99% | 89 中 88 | 4.7 KiB | 30 中 23 | 40 中 6 |
+| Ragmir MCP，混合模式，使用 `mxbai-embed-xsmall-v1` | 87% | 100% | 89 中 89 | 4.7 KiB | 30 中 27 | 40 中 13 |
 
-原始报告：[first-pass-2026-11-27.json](/benchmarks/first-pass-2026-11-27.json)。
+原始报告：[first-pass-2026-12-21.json](/benchmarks/first-pass-2026-12-21.json)。
 
 <figure>
-  <img src="/guides/first-pass-chart.webp" alt="比较 89 个开发者问题上 grep 首轮检索与 Ragmir MCP 服务器的柱状图。前 3 条命中答案：grep 85%，Ragmir local-hash 82%，Ragmir 混合模式 87%。读取到答案的文本中位数：grep 71.4 KiB，Ragmir 为 4.7 和 4.8 KiB。30 个无关问题中被拒绝的数量：grep 2 个，Ragmir 23 和 28 个。" width="1440" height="1163" loading="lazy" decoding="async">
+  <img src="/guides/first-pass-chart.webp" alt="比较 89 个开发者问题上 grep 首轮检索与 Ragmir MCP 服务器的柱状图。前 3 条命中答案：grep 85%，Ragmir local-hash 84%，Ragmir 混合模式 87%。读取到答案的文本中位数：grep 79.6 KiB，Ragmir 为 4.7 KiB。30 个无关问题中被拒绝的数量：grep 2 个，Ragmir 23 和 27 个。" width="1440" height="1163" loading="lazy" decoding="async">
   <figcaption>按比例绘制的上方首轮检索表格。</figcaption>
 </figure>
 
@@ -82,27 +82,29 @@ Ragmir 一侧为每个问题新建一个会话，运行其 MCP 服务器：
 
 `pnpm bench:competitors` 用本地 TypeScript 检索库运行同样的问题。
 
-所有向量一侧都使用 Ragmir 的嵌入函数和 `mxbai-embed-xsmall-v1`，因此模型、前缀和向量完全相同。其他方案读取同样的文件，并由 LangChain 的 `RecursiveCharacterTextSplitter` 切分（1,000 个字符，重叠 200 个字符，共 4,365 个分块）。
+所有向量一侧都使用 Ragmir 的嵌入函数和 `mxbai-embed-xsmall-v1`，因此模型、前缀和向量完全相同。其他方案读取同样的文件，并由 LangChain 的 `RecursiveCharacterTextSplitter` 切分（1,000 个字符，重叠 200 个字符，共 4,512 个分块）。
 
 Orama 分别以其默认的 0.8 混合相似度和 0.1 运行，后者让其向量一侧参与排序。搜索耗时中位数是同一进程中连续预热搜索的中位数。
 
 | 系统 | 前 3 条命中答案 | 前 10 条命中答案 | MRR@10 | 无关问题被拒绝 | 近域问题被拒绝 | 搜索耗时中位数 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Ragmir**，混合模式，使用 `mxbai-embed-xsmall-v1` | **87%** | **100%** | 0.658 | **30 中 28** | **40 中 13** | 19.1 ms |
-| **Ragmir**，`local-hash`，不使用模型 | **82%** | **99%** | **0.675** | **30 中 23** | **40 中 7** | 17.3 ms |
-| LangChain.js 切分器配合精确余弦搜索，即 `MemoryVectorStore` | 70% | 93% | 0.581 | 30 中 0 | 40 中 0 | 6.5 ms |
-| Orama 混合模式，默认相似度 0.8 | 14% | 20% | 0.102 | 30 中 2 | 40 中 0 | 8.5 ms |
-| Orama 混合模式，相似度 0.1 | 35% | 71% | 0.303 | 30 中 0 | 40 中 0 | 9.9 ms |
-| MiniSearch BM25 | 74% | 98% | 0.596 | 30 中 2 | 40 中 0 | 1.5 ms |
+| **Ragmir**，混合模式，使用 `mxbai-embed-xsmall-v1` | **87%** | **100%** | **0.702** | **30 中 27** | **40 中 13** | 21.3 ms |
+| **Ragmir**，`local-hash`，不使用模型 | **84%** | **99%** | **0.664** | **30 中 23** | **40 中 6** | 16.9 ms |
+| LangChain.js 切分器配合精确余弦搜索，即 `MemoryVectorStore` | 70% | 93% | 0.581 | 30 中 0 | 40 中 0 | 7.2 ms |
+| Orama 混合模式，默认相似度 0.8 | 11% | 26% | 0.103 | 30 中 2 | 40 中 0 | 9.8 ms |
+| Orama 混合模式，相似度 0.1 | 29% | 63% | 0.270 | 30 中 0 | 40 中 0 | 11.6 ms |
+| MiniSearch BM25 | 74% | 96% | 0.593 | 30 中 2 | 40 中 0 | 2.0 ms |
 
-原始报告：[competitors-2026-11-27.json](/benchmarks/competitors-2026-11-27.json)。
+原始报告：[competitors-2026-12-21.json](/benchmarks/competitors-2026-12-21.json)。
 
 <figure>
-  <img src="/guides/competitors-chart.webp" alt="在 89 个开发者问题和 30 个无关问题上，将 Ragmir 与其他本地检索库进行对比的柱状图。前 3 条命中答案：Ragmir 混合模式 87%，Ragmir local-hash 82%，MiniSearch BM25 74%，LangChain.js 内存存储 70%，Orama 相似度 0.1 为 35%，Orama 默认值为 14%。30 个无关问题中被拒绝的数量：28、23、2、0、0 和 2。搜索耗时：19.1、17.3、1.5、6.5、9.9 和 8.5 ms。" width="1440" height="1703" loading="lazy" decoding="async">
+  <img src="/guides/competitors-chart.webp" alt="在 89 个开发者问题和 30 个无关问题上，将 Ragmir 与其他本地检索库进行对比的柱状图。前 3 条命中答案：Ragmir 混合模式 87%，Ragmir local-hash 84%，MiniSearch BM25 74%，LangChain.js 内存存储 70%，Orama 相似度 0.1 为 29%，Orama 默认值为 11%。30 个无关问题中被拒绝的数量：27、23、2、0、0 和 2。搜索耗时：21.3、16.9、2.0、7.2、11.6 和 9.8 ms。" width="1440" height="1703" loading="lazy" decoding="async">
   <figcaption>上方表格按比例绘制：这些库搜索得更快，但 Ragmir 能把答案排得更靠前，并对大多数无关问题不返回任何结果。</figcaption>
 </figure>
 
 内存型库回答得更快。但它们几乎对每个无关问题都会返回结果，而且没有一个能在前 3 条中如此频繁地命中答案。
+
+Ragmir 6.21 让关键词排名主导其融合。在同一提交上，此前的融合方式使混合模型下有 84% 的问题、不使用模型时有 82% 的问题在前 3 条中命中答案文件，MRR@10 为 0.646 和 0.666。[配置指南](/docs/configuration/) 给出了这次改动背后的测量数据。
 
 ## 私有语料库上的结果
 
@@ -117,7 +119,7 @@ Orama 分别以其默认的 0.8 混合相似度和 0.1 运行，后者让其向�
 
 ## 如何复现
 
-在 Ragmir 代码仓库的 `10bb9f6` 提交检出副本的根目录下执行：
+在 Ragmir 代码仓库的 `c33510a` 提交检出副本的根目录下执行：
 
 ```bash
 pnpm install --frozen-lockfile

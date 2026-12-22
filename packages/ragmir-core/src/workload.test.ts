@@ -88,7 +88,7 @@ describe("workload admission", () => {
     const searchGate = deferred<void>()
     const embeddingGate = deferred<void>()
     const search = runWorkload(config, "search", undefined, () => searchGate.promise)
-    const embeddings = [
+    const embeddings: Array<Promise<void>> = [
       runWorkload(config, "embedding", undefined, () => embeddingGate.promise),
       runWorkload(config, "embedding", undefined, () => embeddingGate.promise),
     ]

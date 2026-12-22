@@ -42,6 +42,7 @@ and releases storage and model resources. Always close it, including when an ope
 
 `@jcode.labs/ragmir/langchain` exports `RagmirRetriever`, a LangChain.js `BaseRetriever`, and
 `RagmirToolkit`, the `ragmir_search` and `ragmir_expand` tools for LangChain and LangGraph agents.
+The [LangChain integration page](https://ragmir.com/integrations/langchain/) walks through both.
 Install the optional peer `@langchain/core` 1.x next to Ragmir:
 
 ```bash

@@ -5,11 +5,13 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 import { directorySize, environmentMetadata } from "./lib/metrics.mjs"
+import { parseStrictArguments } from "./lib/arguments.mjs"
+import { writeReport } from "./lib/report.mjs"
 
 const execFileAsync = promisify(execFile)
 const here = path.dirname(fileURLToPath(import.meta.url))
 const invocationRoot = process.env.INIT_CWD ?? process.cwd()
-const options = parseArguments(process.argv.slice(2))
+const options = parseStrictArguments(process.argv.slice(2), ["stress", "keep"])
 const stress = options.stress === true
 const fileBytes = integerOption(
   options.fileBytes,
@@ -94,12 +96,7 @@ try {
         : (cases.at(-1)?.peakRssBytes ?? 0) / cases[0].peakRssBytes,
     passed: cases.every((entry) => entry.passed),
   }
-  await mkdir(path.dirname(resultPath), { recursive: true })
-  await writeFile(resultPath, `${JSON.stringify(report, null, 2)}\n`, "utf8")
-  process.stdout.write(`${JSON.stringify({ resultPath, ...report }, null, 2)}\n`)
-  if (!report.passed) {
-    process.exitCode = 1
-  }
+  await writeReport(resultPath, report)
 } finally {
   for (const root of preservedRoots) {
     process.stderr.write(`Ingestion memory corpus preserved at ${root}\n`)
@@ -183,30 +180,6 @@ function parseWorkerResult(stdout) {
   return result
 }
 
-function parseArguments(values) {
-  const parsed = {}
-  for (let index = 0; index < values.length; index += 1) {
-    const value = values[index]
-    if (value === "--") {
-      continue
-    }
-    if (value === "--stress" || value === "--keep") {
-      parsed[value.slice(2)] = true
-      continue
-    }
-    if (!value?.startsWith("--")) {
-      throw new Error(`Unknown argument ${JSON.stringify(value)}.`)
-    }
-    const next = values[index + 1]
-    if (!next || next.startsWith("--")) {
-      throw new Error(`${value} requires a value.`)
-    }
-    parsed[toCamelCase(value.slice(2))] = next
-    index += 1
-  }
-  return parsed
-}
-
 function integerOption(value, fallback, name) {
   const selected = value === undefined ? fallback : Number(value)
   if (!Number.isSafeInteger(selected) || selected <= 0) {
@@ -215,6 +188,3 @@ function integerOption(value, fallback, name) {
   return selected
 }
 
-function toCamelCase(value) {
-  return value.replace(/-([a-z])/gu, (_match, letter) => letter.toUpperCase())
-}

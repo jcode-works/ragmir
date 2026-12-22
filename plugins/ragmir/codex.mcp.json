@@ -8,6 +8,7 @@
         "serve-mcp"
       ],
       "env": {
+        "ONNXRUNTIME_NODE_INSTALL": "skip",
         "RAGMIR_AGENT_PLUGIN": "1"
       }
     }

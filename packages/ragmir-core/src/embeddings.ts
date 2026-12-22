@@ -40,6 +40,8 @@ const transformersPipelines = new Map<string, TransformersPipelineEntry>()
 const transformersModelOwners = new Map<string, number>()
 
 declare global {
+  // A global augmentation needs `var`: only `var` declares a property of globalThis.
+  // noinspection ES6ConvertVarToLetConst
   var __ragmirTransformersEnvironmentQueue: Promise<void> | undefined
 }
 

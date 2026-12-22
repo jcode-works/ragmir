@@ -27,6 +27,21 @@ import type { IndexManifest } from "./types.js"
 
 const tempDirs: string[] = []
 
+/** The default table plus an old and a new generation table, one row each. */
+async function writeGenerationTables(
+  config: ReturnType<typeof testConfig>,
+  oldTable: string,
+  newTable: string,
+): Promise<void> {
+  await writeRowsToTable(
+    [sampleRow(".ragmir/raw/default.md", 0, [0.1, 0.2], config)],
+    config.tableName,
+    config,
+  )
+  await writeRowsToTable([sampleRow(".ragmir/raw/old.md", 0, [0.3, 0.4], config)], oldTable, config)
+  await writeRowsToTable([sampleRow(".ragmir/raw/new.md", 0, [0.5, 0.6], config)], newTable, config)
+}
+
 afterEach(async () => {
   for (const dir of tempDirs.splice(0)) {
     await rm(dir, { recursive: true, force: true })
@@ -689,21 +704,7 @@ describe("index manifest", () => {
       const config = testConfig(root)
       const oldTable = `${config.tableName}__generation_00000000000040008000000000000001`
       const newTable = `${config.tableName}__generation_00000000000040008000000000000002`
-      await writeRowsToTable(
-        [sampleRow(".ragmir/raw/default.md", 0, [0.1, 0.2], config)],
-        config.tableName,
-        config,
-      )
-      await writeRowsToTable(
-        [sampleRow(".ragmir/raw/old.md", 0, [0.3, 0.4], config)],
-        oldTable,
-        config,
-      )
-      await writeRowsToTable(
-        [sampleRow(".ragmir/raw/new.md", 0, [0.5, 0.6], config)],
-        newTable,
-        config,
-      )
+      await writeGenerationTables(config, oldTable, newTable)
       await writeIndexManifest({ ...sampleManifest, tableName: oldTable }, config)
 
       await expect(
@@ -733,21 +734,7 @@ describe("index manifest", () => {
       const config = testConfig(root)
       const oldTable = `${config.tableName}__generation_00000000000040008000000000000003`
       const newTable = `${config.tableName}__generation_00000000000040008000000000000004`
-      await writeRowsToTable(
-        [sampleRow(".ragmir/raw/default.md", 0, [0.1, 0.2], config)],
-        config.tableName,
-        config,
-      )
-      await writeRowsToTable(
-        [sampleRow(".ragmir/raw/old.md", 0, [0.3, 0.4], config)],
-        oldTable,
-        config,
-      )
-      await writeRowsToTable(
-        [sampleRow(".ragmir/raw/new.md", 0, [0.5, 0.6], config)],
-        newTable,
-        config,
-      )
+      await writeGenerationTables(config, oldTable, newTable)
       await writeIndexManifest({ ...sampleManifest, tableName: oldTable }, config)
       await writeIndexManifest({ ...sampleManifest, tableName: newTable }, config)
       const canonicalPath = path.join(config.storageDir, INDEX_MANIFEST_FILENAME)

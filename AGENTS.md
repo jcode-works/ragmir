@@ -16,8 +16,8 @@ Every coding agent working in this repository follows this file.
   shell, or cloud-vendor integrations.
 - Do not merge an external code contribution unless the maintainer has confirmed that the
   contributor grants the rights needed for both the AGPL and the commercial licensing paths.
-- Start feature work from `develop` on `feature/*`, `fix/*`, or `chore/*`, and open pull requests
-  into `develop`. Commit, push, publish, or deploy only when the user authorizes it.
+- Start feature work from `staging` on `feature/*`, `fix/*`, or `chore/*`, and open pull requests
+  into `staging`. Commit, push, publish, or deploy only when the user authorizes it.
 
 ## Commands
 
@@ -39,8 +39,9 @@ lives in `mise.toml`; published packages need Node.js 22.12 or later. Generated 
 ## Repository map
 
 - `packages/ragmir-core`: `@jcode.labs/ragmir`, the `rgr` CLI, TypeScript library, MCP server,
-  LangChain.js integration, and the primary retrieval skill. Transformers is an optional peer;
-  the default `local-hash` path installs and runs without it.
+  LangChain.js integration, and the primary retrieval skill. Transformers is an optional peer
+  that LanceDB also installs as an optional dependency; the default `local-hash` path never loads
+  it.
 - `packages/ragmir-landing`: the self-contained, telemetry-free Astro site.
 - `python/`: the `ragmir`, `langchain-ragmir`, and `llama-index-retrievers-ragmir` PyPI packages,
   which drive the Core MCP server.

@@ -116,7 +116,6 @@ const rawConfigSchema = z
       .boolean()
       .default(DEFAULT_CONFIG.transformersAllowRemoteModels),
     embeddingEndpoint: z
-      .string()
       .url()
       .refine((value) => /^https?:\/\//iu.test(value), "Use an http or https URL.")
       .nullable()
@@ -840,18 +839,19 @@ function readJsonStringArrayEnv(name: string, legacyName: string, fallback: stri
   if (raw === undefined) {
     return fallback
   }
+  let parsed: unknown
   try {
-    const parsed: unknown = JSON.parse(raw)
-    if (
-      !Array.isArray(parsed) ||
-      !parsed.every((value) => typeof value === "string" && value.length > 0)
-    ) {
-      throw invalidEnvironmentValue(name, legacyName, "a JSON array of non-empty strings")
-    }
-    return parsed
+    parsed = JSON.parse(raw)
   } catch {
     throw invalidEnvironmentValue(name, legacyName, "a JSON array of non-empty strings")
   }
+  if (
+    !Array.isArray(parsed) ||
+    !parsed.every((value) => typeof value === "string" && value.length > 0)
+  ) {
+    throw invalidEnvironmentValue(name, legacyName, "a JSON array of non-empty strings")
+  }
+  return parsed
 }
 
 function invalidEnvironmentValue(name: string, legacyName: string, expected: string): Error {

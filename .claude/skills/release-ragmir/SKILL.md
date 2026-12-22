@@ -1,6 +1,6 @@
 ---
 name: release-ragmir
-description: Promote the validated develop branch to main and publish a Ragmir release to npm, GHCR, PyPI, the MCP Registry, and GitHub Releases, then verify every channel and pin the agent plugins to the new version. Use when the maintainer asks to release, promote, ship, or publish Ragmir.
+description: Promote the validated staging branch to main and publish a Ragmir release to npm, GHCR, PyPI, the MCP Registry, and GitHub Releases, then verify every channel and pin the agent plugins to the new version. Use when the maintainer asks to release, promote, ship, or publish Ragmir.
 metadata:
   internal: "true"
 ---
@@ -14,11 +14,11 @@ A release needs the maintainer's explicit go-ahead. Everything ships from `main`
 
 ```bash
 git fetch origin
-git log --oneline origin/main..origin/develop     # the commits being promoted
-git diff --stat origin/main origin/develop
+git log --oneline origin/main..origin/staging     # the commits being promoted
+git diff --stat origin/main origin/staging
 ```
 
-- `develop` must hold every change with green CI. Run `pnpm validate` and `pnpm python:check` on it.
+- `staging` must hold every change with green CI. Run `pnpm validate` and `pnpm python:check` on it.
 - semantic-release derives the version from those Conventional Commits: `feat` gives a minor,
   `fix` and `docs` a patch, `!` or `BREAKING CHANGE:` a major; `scope: landing` publishes nothing.
 - A new PyPI project, or a renamed workflow, environment, or repository, needs its trusted
@@ -28,13 +28,13 @@ git diff --stat origin/main origin/develop
 
 ## 2. Promotion commit
 
-Build the release branch from `main` with exactly the `develop` tree:
+Build the release branch from `main` with exactly the `staging` tree:
 
 ```bash
 git switch -c release/<topic> origin/main
-git restore --source=origin/develop --staged --worktree -- .
+git restore --source=origin/staging --staged --worktree -- .
 git diff --cached --stat
-git diff --cached origin/develop --stat           # must print nothing
+git diff --cached origin/staging --stat           # must print nothing
 ```
 
 Commit with a body written from the whole delta. `scripts/semantic-release-notes.mjs` turns it
@@ -92,14 +92,14 @@ Then sync the GitHub wiki with `pnpm wiki:sync <wiki checkout>` (a clone of
 The plugins pin the npm release their MCP server runs, so they follow each release in a second,
 non-publishing promotion:
 
-1. On a branch from `develop`, set the new version in `RAGMIR_VERSION`
+1. On a branch from `staging`, set the new version in `RAGMIR_VERSION`
    (`plugins/ragmir/scripts/serve-mcp.mjs`), `plugins/ragmir/codex.mcp.json`, every
    `@jcode.labs/ragmir@<version>` in `plugins/ragmir/` and `docs/agent-integration.md`, and
    `gemini-extension.json` and `qwen-extension.json`; bump the three plugin manifests' `version`
    together. Update the plugin README, `GEMINI.md`, and `commands/index.md` for any new tools.
    Gemini CLI and Qwen Code do not wait for this pin: each release attaches their extension,
    stamped to that release, as `darwin.`, `linux.`, and `win32.ragmir.tar.gz`.
-2. Run `pnpm public:smoke` and `claude plugin validate plugins/ragmir`, merge into `develop`, then
+2. Run `pnpm public:smoke` and `claude plugin validate plugins/ragmir`, merge into `staging`, then
    promote with a `chore(plugin): ...` commit, which publishes nothing. Its `Release npm` run still
    waits for the `npm-publish` approval and then reports no release.
 3. Once that promotion lands, refresh the Context7 library: `POST

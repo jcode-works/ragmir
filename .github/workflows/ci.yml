@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, staging]
   push:
-    branches: [main, develop, "feature/**", "release/**", "hotfix/**"]
+    branches: [main, staging, "feature/**", "release/**", "hotfix/**"]
   merge_group:
 
 permissions:
@@ -28,13 +28,9 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
 
-      - name: Install pinned Node via mise
+      # mise.toml pins Node, and mise reads the pnpm version from package.json's packageManager.
+      - name: Install pinned Node and pnpm via mise
         run: mise install
-
-      - name: Set up pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@11.26.0 --activate
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -78,7 +74,7 @@ jobs:
       - name: Set up pnpm
         run: |
           corepack enable
-          corepack prepare pnpm@11.26.0 --activate
+          corepack prepare pnpm@12.30.1 --activate
 
       - name: Verify runtime matrix
         env:
@@ -124,13 +120,15 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           check-latest: true
 
+      # Node.js 25 and later no longer ship Corepack, so it comes from npm at a pinned version.
       - name: Set up pnpm
         run: |
+          npm install --global corepack@0.37.0
           corepack enable
-          corepack prepare pnpm@11.26.0 --activate
+          corepack prepare pnpm@12.30.1 --activate
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -176,13 +174,9 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
 
-      - name: Install pinned Node via mise
+      # mise.toml pins Node, and mise reads the pnpm version from package.json's packageManager.
+      - name: Install pinned Node and pnpm via mise
         run: mise install
-
-      - name: Set up pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@11.26.0 --activate
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

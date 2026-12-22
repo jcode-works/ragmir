@@ -38,5 +38,6 @@ Node metadata holds `source`, `citation`, `context_path`, line or page ranges, `
 `source_status` when the file changed after indexing; only the citation and its context reach the
 LLM prompt. Nodes keep Ragmir's ranking order without a similarity score.
 
-Read the [Python guide](https://github.com/jcode-works/ragmir/blob/main/docs/python.md).
+Read the [Python guide](https://ragmir.com/docs/python/) and the
+[LlamaIndex integration page](https://ragmir.com/integrations/llamaindex/).
 Open source under AGPL-3.0-only, with a commercial license available from JCode Works.

@@ -6,6 +6,7 @@ import {
   jsonCanvasSections,
   tldrawSections,
 } from "./design-formats.js"
+import { bounded, lines, truncate } from "./export-text.js"
 import { isRecord } from "./guards.js"
 import type { StructuredSection } from "./structured-formats.js"
 
@@ -29,8 +30,6 @@ export function jsonExportSections(value: unknown): StructuredSection[] | null {
 }
 
 // Request bodies and example responses can be large; the beginning documents the shape.
-const MAX_BODY_CHARACTERS = 20_000
-const MAX_LABEL_CHARACTERS = 120
 const SENSITIVE_NAME =
   /authorization|cookie|token|secret|password|passwd|api[-_]?key|session|credential/iu
 
@@ -351,23 +350,6 @@ function scalarText(value: unknown): string {
     return String(value)
   }
   return bounded(YAML.stringify(value).trim())
-}
-
-function bounded(text: string): string {
-  return text.length > MAX_BODY_CHARACTERS
-    ? `${text.slice(0, MAX_BODY_CHARACTERS)}\n[${text.length - MAX_BODY_CHARACTERS} more characters]`
-    : text
-}
-
-function truncate(label: string): string {
-  const single = label.replace(/\s+/gu, " ").trim()
-  return single.length > MAX_LABEL_CHARACTERS
-    ? `${single.slice(0, MAX_LABEL_CHARACTERS - 1).trimEnd()}…`
-    : single
-}
-
-function lines(...values: Array<string | false | null | undefined>): string {
-  return values.filter((value): value is string => Boolean(value)).join("\n")
 }
 
 function stringOf(value: unknown): string {

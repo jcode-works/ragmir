@@ -40,6 +40,10 @@ pnpm exec rgr setup --no-ingest --agents claude,codex
   user runs. Setup writes the Git-ignored `.ragmir/` folder: configuration, the retrieval skill, a
   runner (`.ragmir/run.cjs`), and MCP helpers explained in `.ragmir/agent-setup.md`.
 - Never create a second lockfile, and respect workspace-root flags such as `pnpm add -w`.
+- When pnpm 11 or later stops with `ERR_PNPM_IGNORED_BUILDS` for `onnxruntime-node` and
+  `protobufjs`, deny both, since Ragmir runs neither script:
+  `pnpm approve-builds '!onnxruntime-node' '!protobufjs'`, then `pnpm install`. Approve nothing
+  else on Ragmir's behalf.
 - When setup reports an unmanaged skill named `ragmir`, review it and pass
   `--force-agent-skills` only with the user's approval.
 

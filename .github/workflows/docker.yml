@@ -4,10 +4,10 @@ name: Docker
 # changes, so a broken image never reaches a release.
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, staging]
     paths: [docker/**, .github/workflows/docker.yml]
   push:
-    branches: [develop]
+    branches: [staging]
     paths: [docker/**, .github/workflows/docker.yml]
   workflow_dispatch:
 

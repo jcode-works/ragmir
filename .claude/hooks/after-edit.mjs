@@ -4,23 +4,17 @@
 // Ruff for Python once `uv sync` has created python/.venv. Problems Biome cannot fix are reported
 // back to Claude with exit code 2.
 import { spawnSync } from "node:child_process"
-import { copyFileSync, existsSync, readFileSync } from "node:fs"
+import { copyFileSync, existsSync } from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
 import { CANONICAL_COPIES } from "./copies.mjs"
+import { editedFile } from "./hook-input.mjs"
 
-const input = JSON.parse(readFileSync(0, "utf8"))
-const filePath = input.tool_input?.file_path
-if (typeof filePath !== "string" || filePath.length === 0) {
+const edited = editedFile()
+if (!edited || !existsSync(edited.absolute)) {
   process.exit(0)
 }
-
-const root = process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd()
-const absolute = path.resolve(root, filePath)
-const relative = path.relative(root, absolute).split(path.sep).join("/")
-if (relative.startsWith("../") || path.isAbsolute(relative) || !existsSync(absolute)) {
-  process.exit(0)
-}
+const { root, absolute, relative } = edited
 
 for (const copy of CANONICAL_COPIES.get(relative) ?? []) {
   copyFileSync(absolute, path.join(root, copy))

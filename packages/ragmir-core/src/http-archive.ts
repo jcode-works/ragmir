@@ -1,3 +1,4 @@
+import { bounded, lines, truncate } from "./export-text.js"
 import { isRecord } from "./guards.js"
 import type { HtmlRenderer } from "./mail.js"
 import { throwIfAborted } from "./operation.js"
@@ -15,8 +16,6 @@ const SECRET_IN_TEXT = [
   /\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]+/gu,
 ] as const
 const OMITTED = "(value omitted)"
-const MAX_BODY_CHARACTERS = 20_000
-const MAX_LABEL_CHARACTERS = 120
 const MAX_JSON_DEPTH = 64
 // Static assets and CORS preflights carry no project knowledge and would bury the API calls.
 const SKIPPED_RESOURCE_TYPES = new Set([
@@ -298,23 +297,6 @@ function toolName(value: unknown, prefix: string): string {
 
 function mimeOf(value: unknown): string {
   return stringOf(value).toLowerCase().split(";")[0]?.trim() ?? ""
-}
-
-function bounded(text: string): string {
-  return text.length > MAX_BODY_CHARACTERS
-    ? `${text.slice(0, MAX_BODY_CHARACTERS)}\n[${text.length - MAX_BODY_CHARACTERS} more characters]`
-    : text
-}
-
-function truncate(label: string): string {
-  const single = label.replace(/\s+/gu, " ").trim()
-  return single.length > MAX_LABEL_CHARACTERS
-    ? `${single.slice(0, MAX_LABEL_CHARACTERS - 1).trimEnd()}…`
-    : single
-}
-
-function lines(...values: Array<string | false | null | undefined>): string {
-  return values.filter((value): value is string => Boolean(value)).join("\n")
 }
 
 function rawString(value: unknown): string {

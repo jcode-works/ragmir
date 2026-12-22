@@ -20,6 +20,7 @@ import {
   readRows,
   updateRowsInTable,
 } from "./store.js"
+import { indexedProject, rawProject } from "./test-support/project.js"
 
 const tempDirs: string[] = []
 
@@ -769,12 +770,9 @@ describe("ingest", () => {
   })
 
   it("does not create a LanceDB version for a no-op ingest", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "ragmir-noop-ingest-"))
-    tempDirs.push(root)
-    await initProject(root)
-    await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
-    await writeFile(path.join(root, ".ragmir", "raw", "alpha.md"), "Alpha evidence.\n")
-    await ingest({ cwd: root })
+    const root = await indexedProject(tempDirs, "ragmir-noop-ingest-", {
+      "alpha.md": "Alpha evidence.\n",
+    })
     const config = await loadConfig(root)
     const table = await openRowsTable(config)
     const versionBefore = await table?.version()
@@ -788,12 +786,9 @@ describe("ingest", () => {
   })
 
   it("should stream final validation and audit without materializing all rows", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "ragmir-stream-validation-"))
-    tempDirs.push(root)
-    await initProject(root)
-    await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
-    await writeFile(path.join(root, ".ragmir", "raw", "alpha.md"), "Alpha evidence.\n")
-    await ingest({ cwd: root })
+    const root = await indexedProject(tempDirs, "ragmir-stream-validation-", {
+      "alpha.md": "Alpha evidence.\n",
+    })
     const config = await loadConfig(root)
     const table = await openRowsTable(config)
     if (!table) {
@@ -863,12 +858,9 @@ describe("ingest", () => {
   })
 
   it("rebuilds every file when the content policy changes", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "ragmir-policy-rebuild-"))
-    tempDirs.push(root)
-    await initProject(root)
-    await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
-    await writeFile(path.join(root, ".ragmir", "raw", "alpha.md"), "Contact user@example.test.\n")
-    await ingest({ cwd: root })
+    const root = await indexedProject(tempDirs, "ragmir-policy-rebuild-", {
+      "alpha.md": "Contact user@example.test.\n",
+    })
     await writeFile(
       path.join(root, ".ragmir", "config.json"),
       JSON.stringify({ chunkSize: 500, chunkOverlap: 50 }),
@@ -882,12 +874,10 @@ describe("ingest", () => {
   })
 
   it("forces a full re-index of every file when rebuild is requested", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "ragmir-rebuild-"))
-    tempDirs.push(root)
-    await initProject(root)
-    await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
-    await writeFile(path.join(root, ".ragmir", "raw", "alpha.md"), "Alpha evidence.\n", "utf8")
-    await writeFile(path.join(root, ".ragmir", "raw", "beta.md"), "Beta evidence.\n", "utf8")
+    const root = await rawProject(tempDirs, "ragmir-rebuild-", {
+      "alpha.md": "Alpha evidence.\n",
+      "beta.md": "Beta evidence.\n",
+    })
 
     // First ingest indexes both files.
     await ingest({ cwd: root })
@@ -900,12 +890,9 @@ describe("ingest", () => {
   })
 
   it("should preserve open readers when a rebuilt generation becomes active", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "ragmir-rebuild-cleanup-"))
-    tempDirs.push(root)
-    await initProject(root)
-    await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
-    await writeFile(path.join(root, ".ragmir", "raw", "alpha.md"), "Alpha evidence.\n")
-    await ingest({ cwd: root })
+    const root = await indexedProject(tempDirs, "ragmir-rebuild-cleanup-", {
+      "alpha.md": "Alpha evidence.\n",
+    })
     const config = await loadConfig(root)
     const previousTableName = (await readIndexManifest(config))?.tableName ?? config.tableName
     const previousTable = await openRowsTable(config)

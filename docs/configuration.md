@@ -363,6 +363,10 @@ more than a fifth of the index, or three files more than half.
 
 ## Semantic retrieval
 
+[Local or cloud RAG](https://ragmir.com/local-vs-cloud-rag/) helps choose the model and the
+machine, and [RAG without a vector database](https://ragmir.com/rag-without-vector-database/)
+explains when the default keyword path is enough.
+
 Install the optional runtime first:
 
 ```bash

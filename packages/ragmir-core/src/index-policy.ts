@@ -7,8 +7,9 @@ const CHUNKING_ADAPTER_VERSION = 4
 /**
  * Version of the keyword text derived from each chunk. Searches keep using an index built with an
  * older version, while the next ingestion stages a full rebuild before activating it.
+ * 5: the keyword tokenizer pins its English stop words, since LanceDB 0.42 changed their default.
  */
-export const LEXICAL_POLICY_VERSION = 4
+export const LEXICAL_POLICY_VERSION = 5
 const LEGACY_LEXICAL_POLICY_VERSION = 1
 
 export function indexPolicyFingerprint(config: Config): string {

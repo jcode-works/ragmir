@@ -68,6 +68,8 @@ any thread, a notebook, or a web framework, and each method has an async twin (`
 - [`llama-index-retrievers-ragmir`](https://pypi.org/project/llama-index-retrievers-ragmir/): a
   LlamaIndex retriever.
 
-Read the [Python guide](https://github.com/jcode-works/ragmir/blob/main/docs/python.md) and
+Read the [Python guide](https://ragmir.com/docs/python/), the
+[LangChain](https://ragmir.com/integrations/langchain/) and
+[LlamaIndex](https://ragmir.com/integrations/llamaindex/) pages, and
 [ragmir.com](https://ragmir.com). Ragmir is open source under AGPL-3.0-only, with a commercial
 license available from JCode Works.

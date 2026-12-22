@@ -16,6 +16,12 @@ pnpm exec rgr search "authentication contract" --compact
 pnpm exec rgr doctor --deep
 ```
 
+If pnpm 11 or later stops with `ERR_PNPM_IGNORED_BUILDS`, deny the two install scripts Ragmir never
+needs, then install again: `pnpm approve-builds '!onnxruntime-node' '!protobufjs'` and
+`pnpm install`. pnpm records that choice in `pnpm-workspace.yaml`. The
+[migration guide](./migration.md#lancedb-042-and-the-nodejs-26-toolchain-622) explains where they
+come from.
+
 Choose `claude`, `codex`, `kimi`, `opencode`, or `cline` with `--agents`; comma-separated lists work.
 Connect the helper in `.ragmir/agent-setup.md`. Keep generated state ignored. Ragmir preserves
 source text. Your chat or agent decides where passages go: a local model, your own server, or a

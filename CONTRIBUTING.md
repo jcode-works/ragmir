@@ -35,9 +35,10 @@ version CI uses. Install mise, then run the single onboarding command:
 pnpm bootstrap
 ```
 
-`pnpm bootstrap` runs `mise install && pnpm install`. Without mise, install the Node.js 22 release
-pinned in `mise.toml` and pnpm, then run `pnpm install` directly. The published Core package and the
-repository toolchain require Node.js 22.12 or later.
+`pnpm bootstrap` runs `mise install && pnpm install`. Without mise, install the Node.js 26 release
+pinned in `mise.toml` and the pnpm version in `packageManager` (Node.js 26 no longer ships
+Corepack), then run `pnpm install` directly. The published Core package requires Node.js 22.12 or
+later; the release tooling requires Node.js 26.13 or later.
 
 Activate mise in your shell (`mise activate`, per the
 [mise docs](https://mise.jdx.dev/getting-started.html)) so that entering this repository puts the
@@ -68,12 +69,16 @@ Run the security audit alone with:
 pnpm audit:security
 ```
 
-Dependency compatibility is deliberate: LanceDB stays on `0.30.x` because newer stable releases
-install Transformers and OpenAI runtimes by default; Arrow stays on its supported `18.x` peer.
-Core uses TypeScript 7, while the landing uses TypeScript 6 within `@astrojs/check`'s peer range.
-Node types track the pinned Node 22 runtime. Revisit these constraints against current upstream
-metadata before upgrading. Transformers 4.3 is an optional peer and needs the declared
-`onnxruntime-common` package extension; default installs must still pass `pnpm offline:smoke`.
+Dependency compatibility is deliberate. LanceDB 0.31 and later install Transformers.js and the
+OpenAI client as optional dependencies of embedding functions Ragmir never calls: `local-hash`
+must still never load them (`pnpm offline:smoke` and `pnpm bench:local-hash-runtime` check it),
+and a consumer on pnpm 11 or later denies their `onnxruntime-node` and `protobufjs` install
+scripts. Arrow follows LanceDB's `21.x` peer. Core uses TypeScript 7, while the landing uses
+TypeScript 6 because `@astrojs/check` still needs TypeScript's JavaScript API, which TypeScript 7
+removed. Node types track the Node.js 26 toolchain, and the Portability job runs the Core tests on
+Node.js 22 to hold the published `engines` floor. Revisit these constraints against current
+upstream metadata before upgrading. Transformers 4.3 is an optional peer and needs the declared
+`onnxruntime-common` package extension.
 `pnpm-workspace.yaml` lists the audit advisories that have no patched release, with the reason each
 one is unreachable from untrusted input. Remove an entry as soon as a fix ships.
 

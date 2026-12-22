@@ -22,6 +22,8 @@ packageExtensions:
 
 allowBuilds:
   esbuild: true
-  onnxruntime-node: true
+  # ONNX Runtime's install script only downloads its CUDA and TensorRT providers, on Linux x64, from
+  # NuGet. Ragmir embeds on the CPU or WebGPU, which the package already ships.
+  onnxruntime-node: false
   protobufjs: true
   sharp: true

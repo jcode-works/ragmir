@@ -27,7 +27,7 @@ def run_cli(
     completed = subprocess.run(
         launcher.command(*args),
         cwd=root,
-        env=os.environ.copy(),
+        env=launcher.environment(os.environ),
         capture_output=True,
         text=True,
         encoding="utf-8",

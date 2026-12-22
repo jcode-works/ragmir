@@ -167,6 +167,10 @@ pnpm exec rgr ingest
 pnpm exec rgr search "authentication contract" --compact
 ```
 
+If pnpm 11 or later stops with `ERR_PNPM_IGNORED_BUILDS`, deny the two install scripts Ragmir never
+needs, then install again: `pnpm approve-builds '!onnxruntime-node' '!protobufjs'` and
+`pnpm install`. pnpm records that choice in `pnpm-workspace.yaml`.
+
 Use `--agents claude`, `codex`, `kimi`, `opencode`, `cline`, or a comma-separated list. Ragmir
 writes ignored local state under `.ragmir/` and can read a committed `ragmir.config.json`, so a
 team shares its sources and settings through Git. For guided setup, give your agent this prompt:

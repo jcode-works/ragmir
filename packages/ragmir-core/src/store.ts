@@ -220,6 +220,60 @@ interface EnsureVectorIndexResult {
   warning: string | null
 }
 
+/**
+ * English stop words the keyword index drops: Lucene's 33-word list, which LanceDB applied up to
+ * 0.30. LanceDB 0.42 drops a much longer list by default, among them question words (who, what,
+ * how) and words such as "own" or "can" that keyword ranking keeps on purpose. Pinning the list
+ * keeps the indexed tokens, and so rankings, the same across LanceDB releases.
+ */
+const FULL_TEXT_STOP_WORDS = [
+  "a",
+  "an",
+  "and",
+  "are",
+  "as",
+  "at",
+  "be",
+  "but",
+  "by",
+  "for",
+  "if",
+  "in",
+  "into",
+  "is",
+  "it",
+  "no",
+  "not",
+  "of",
+  "on",
+  "or",
+  "such",
+  "that",
+  "the",
+  "their",
+  "then",
+  "there",
+  "these",
+  "they",
+  "this",
+  "to",
+  "was",
+  "will",
+  "with",
+]
+
+/** The keyword index's tokenizer. Changing it needs a new `LEXICAL_POLICY_VERSION`. */
+export function fullTextIndexConfig(withPosition: boolean): lancedb.Index {
+  return lancedb.Index.fts({
+    asciiFolding: true,
+    lowercase: true,
+    stem: true,
+    removeStopWords: true,
+    customStopWords: FULL_TEXT_STOP_WORDS,
+    withPosition,
+  })
+}
+
 async function ensureLexicalIndex(table: lancedb.Table): Promise<EnsureVectorIndexResult> {
   const existing = await table.listIndices()
   const hasTextIndex = existing.some((index) => index.name === "searchText_idx")
@@ -228,9 +282,7 @@ async function ensureLexicalIndex(table: lancedb.Table): Promise<EnsureVectorInd
   }
 
   try {
-    await table.createIndex("searchText", {
-      config: lancedb.Index.fts({ asciiFolding: true, lowercase: true, withPosition: true }),
-    })
+    await table.createIndex("searchText", { config: fullTextIndexConfig(true) })
     return { created: true, warning: null }
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)

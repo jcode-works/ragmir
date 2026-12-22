@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, staging]
   push:
-    branches: [main, develop, "feature/**", "release/**", "hotfix/**"]
+    branches: [main, staging, "feature/**", "release/**", "hotfix/**"]
   merge_group:
 
 permissions:

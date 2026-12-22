@@ -115,12 +115,12 @@ pnpm rgr search "how are MCP results bounded" --compact
 
 ## Pull Requests
 
-- Branch from `develop` for normal feature work, using `feature/<short-name>`.
-- Open feature pull requests against `develop`.
-- Maintainers prepare `release/<version-or-topic>` from `main`, apply the validated `develop` tree,
+- Branch from `staging` for normal feature work, using `feature/<short-name>`.
+- Open feature pull requests against `staging`.
+- Maintainers prepare `release/<version-or-topic>` from `main`, apply the validated `staging` tree,
   and open the release pull request against `main`.
 - Use `hotfix/<short-name>` branches from `main` for urgent production fixes, then back-merge the fix
-  into `develop`.
+  into `staging`.
 - Keep changes focused and include tests or smoke coverage for behavior changes.
 - Do not commit private documents, generated vector stores, generated `.ragmir/` state, environment
   files, tokens, credentials, or interview notes.

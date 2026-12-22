@@ -16,8 +16,8 @@ Every coding agent working in this repository follows this file.
   shell, or cloud-vendor integrations.
 - Do not merge an external code contribution unless the maintainer has confirmed that the
   contributor grants the rights needed for both the AGPL and the commercial licensing paths.
-- Start feature work from `develop` on `feature/*`, `fix/*`, or `chore/*`, and open pull requests
-  into `develop`. Commit, push, publish, or deploy only when the user authorizes it.
+- Start feature work from `staging` on `feature/*`, `fix/*`, or `chore/*`, and open pull requests
+  into `staging`. Commit, push, publish, or deploy only when the user authorizes it.
 
 ## Commands
 

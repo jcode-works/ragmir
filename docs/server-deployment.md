@@ -6,6 +6,10 @@ Ragmir runs wherever Node.js 22.12 runs: a VPS, an on-premise server, a customer
 internet access, a CI runner, or a container. It is a library and a CLI, not a hosted service: it
 opens no port, needs no account, and the default `local-hash` provider makes no network call. Your
 service decides who may search and where the returned passages go.
+[Self-hosted RAG](https://ragmir.com/self-hosted-rag/) and
+[air-gapped RAG](https://ragmir.com/air-gapped-rag/) walk through both setups, and
+[RAG for forward deployed engineers](https://ragmir.com/use-cases/forward-deployed-engineers/)
+through a handoff on a customer's network.
 
 ## What runs where
 

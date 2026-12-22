@@ -17,7 +17,7 @@
 
 <p align="center">
   94% of real developer questions find the right file in the top 10 · 36 ms median search on a
-  30,171-chunk monorepo · <a href="https://github.com/jcode-works/ragmir#benchmarks">benchmarks</a>
+  30,171-chunk monorepo · <a href="https://ragmir.com/benchmarks/">benchmarks</a>
 </p>
 
 <p align="center">
@@ -56,10 +56,12 @@ every occurrence or match a regex: Ragmir returns ranked passages.
 - **Your infrastructure, your data:** parsing, embeddings, the index, and search run in one Node.js
   process on a laptop, a VPS, an on-premise server, or a container without network access, with no
   account, telemetry, or hosted store
-  ([server guide](https://github.com/jcode-works/ragmir/blob/main/docs/server-deployment.md)).
-- **Answers you can trace:** citations point to source lines or native page, slide, sheet and cell,
-  EPUB, or object coordinates. Results flag changed files (`sourceStatus`) and thin support
-  (`weakEvidence`); questions your sources cannot answer return nothing instead of noise.
+  ([server guide](https://ragmir.com/docs/server-deployment/),
+  [self-hosted RAG](https://ragmir.com/self-hosted-rag/)).
+- **Answers you can trace:** [citations](https://ragmir.com/rag-citations/) point to source lines
+  or native page, slide, sheet and cell, EPUB, or object coordinates. Results flag changed files
+  (`sourceStatus`) and thin support (`weakEvidence`); questions your sources cannot answer return
+  nothing instead of noise.
 - **Quality you can measure:** `rgr evaluate` scores your golden questions (recall, MRR, nDCG,
   citation accuracy, false positives), compares a run with a baseline, and fails CI below your
   thresholds.
@@ -67,10 +69,11 @@ every occurrence or match a regex: Ragmir returns ranked passages.
   you move between Claude, GPT, Gemini, Mistral, or a local model without re-indexing, from
   TypeScript, LangChain.js, Python, LangChain, LlamaIndex, the CLI, or MCP.
 - **Low running cost:** the default `local-hash` retrieval runs offline on the CPU, with no GPU,
-  embedding API, or database server; the index is an embedded store under `.ragmir/`.
+  embedding API, or [database server](https://ragmir.com/rag-without-vector-database/); the index
+  is an embedded store under `.ragmir/`.
 - **Ahead of the usual RAG stacks:** the right file reaches the top 3 for 87% of this repository's
   developer questions, against 70% for a LangChain.js pipeline and 74% for MiniSearch BM25
-  ([benchmarks](https://github.com/jcode-works/ragmir#benchmarks)).
+  ([benchmarks](https://ragmir.com/benchmarks/)).
 - **Always current:** `rgr doctor` checks the files on disk on every run, and `rgr hooks install`
   refreshes the index after commits, merges, and checkouts, with the same paths and citations on
   Linux, macOS, and Windows.
@@ -89,7 +92,7 @@ npx rgr search "authentication contract" --compact
 
 `rgr setup` creates ignored local state under `.ragmir/` and installs the selected agent helpers.
 A committed `ragmir.config.json` shares sources and settings with your team. The
-[quick start](https://github.com/jcode-works/ragmir/blob/main/docs/quick-start.md) also
+[quick start](https://ragmir.com/docs/quick-start/) also
 covers pnpm and guided setup.
 
 ## System requirements
@@ -112,12 +115,12 @@ so later ingests only read new or changed pages.
 
 ## Connect your agent
 
-[![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat-square&logo=claude&logoColor=white)](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md#plugins-and-extensions-for-coding-agents) [![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-111111?style=flat-square)](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md#plugins-and-extensions-for-coding-agents) [![Cursor](https://img.shields.io/badge/Cursor-111111?style=flat-square&logo=cursor&logoColor=white)](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md#plugins-and-extensions-for-coding-agents) [![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md#plugins-and-extensions-for-coding-agents) [![Qwen Code](https://img.shields.io/badge/Qwen_Code-6950EF?style=flat-square&logo=qwen&logoColor=white)](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md#plugins-and-extensions-for-coding-agents) [![LangChain.js](https://img.shields.io/badge/LangChain.js-1C3C3C?style=flat-square&logo=langchain&logoColor=white)](https://github.com/jcode-works/ragmir/blob/main/docs/api-reference.md#langchainjs-retriever-and-agent-tools) [![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)](https://github.com/jcode-works/ragmir/blob/main/docs/python.md#langchain-and-langgraph) [![LlamaIndex](https://img.shields.io/badge/LlamaIndex-6D28D9?style=flat-square)](https://github.com/jcode-works/ragmir/blob/main/docs/python.md#llamaindex) [![MCP](https://img.shields.io/badge/MCP-111111?style=flat-square&logo=modelcontextprotocol&logoColor=white)](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md#connect-an-agent-through-mcp) [![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://github.com/jcode-works/ragmir/blob/main/docs/python.md) [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://github.com/jcode-works/ragmir/blob/main/docs/api-reference.md) [![Ollama](https://img.shields.io/badge/Ollama-111111?style=flat-square&logo=ollama&logoColor=white)](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md#confidential-chat-local-model-example)
+[![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat-square&logo=claude&logoColor=white)](https://ragmir.com/docs/agent-integration/#plugins-and-extensions-for-coding-agents) [![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-111111?style=flat-square)](https://ragmir.com/docs/agent-integration/#plugins-and-extensions-for-coding-agents) [![Cursor](https://img.shields.io/badge/Cursor-111111?style=flat-square&logo=cursor&logoColor=white)](https://ragmir.com/docs/agent-integration/#plugins-and-extensions-for-coding-agents) [![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)](https://ragmir.com/docs/agent-integration/#plugins-and-extensions-for-coding-agents) [![Qwen Code](https://img.shields.io/badge/Qwen_Code-6950EF?style=flat-square&logo=qwen&logoColor=white)](https://ragmir.com/docs/agent-integration/#plugins-and-extensions-for-coding-agents) [![LangChain.js](https://img.shields.io/badge/LangChain.js-1C3C3C?style=flat-square&logo=langchain&logoColor=white)](https://ragmir.com/docs/api-reference/#langchainjs-retriever-and-agent-tools) [![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)](https://ragmir.com/docs/python/#langchain-and-langgraph) [![LlamaIndex](https://img.shields.io/badge/LlamaIndex-6D28D9?style=flat-square)](https://ragmir.com/docs/python/#llamaindex) [![MCP](https://img.shields.io/badge/MCP-111111?style=flat-square&logo=modelcontextprotocol&logoColor=white)](https://ragmir.com/docs/agent-integration/#connect-an-agent-through-mcp) [![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://ragmir.com/docs/python/) [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://ragmir.com/docs/api-reference/) [![Ollama](https://img.shields.io/badge/Ollama-111111?style=flat-square&logo=ollama&logoColor=white)](https://ragmir.com/docs/agent-integration/#confidential-chat-local-model-example)
 
 Install Ragmir as a plugin for Claude Code (`/plugin install ragmir --marketplace
 jcode-works/ragmir`), OpenAI Codex, or Cursor, or as an extension for Gemini CLI and Qwen
 Code; the [plugin
-guide](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md#plugins-and-extensions-for-coding-agents)
+guide](https://ragmir.com/docs/agent-integration/#plugins-and-extensions-for-coding-agents)
 lists every install command. Without a plugin, `rgr setup --agents claude,codex` prepares a project
 MCP server and a retrieval skill, and `npx skills add jcode-works/ragmir` installs the retrieval,
 setup, build, evaluation, and wiki skills for any agent. The server exposes `ragmir_search` (one
@@ -129,14 +132,22 @@ given time), `ragmir_status`, `ragmir_audit` (also a read-only audit of Markdown
 knowledge base), and `ragmir_ingest` to refresh the index after files change. Passages already
 returned in a session come back as one-line stubs. Its instructions name the base it serves, and
 it warns or refuses agents working in unrelated projects. See [agent
-integration](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md) for
+integration](https://ragmir.com/docs/agent-integration/) for
 connection steps and local or self-hosted model examples. Python applications install
 `ragmir`, `langchain-ragmir`, or `llama-index-retrievers-ragmir` from PyPI ([Python
-guide](https://github.com/jcode-works/ragmir/blob/main/docs/python.md)), and
+guide](https://ragmir.com/docs/python/)), and
 `ghcr.io/jcode-works/ragmir` runs Ragmir without Node.js (`:full` adds semantic search and OCR).
 LangChain.js chains use `RagmirRetriever`, and LangChain or LangGraph agents use
 `createRagmirTools`, both from `@jcode.labs/ragmir/langchain` with the optional peer
 `@langchain/core`.
+
+Each integration has its page on ragmir.com:
+[Claude Code](https://ragmir.com/integrations/claude-code/),
+[Codex](https://ragmir.com/integrations/codex/), [Cursor](https://ragmir.com/integrations/cursor/),
+[Gemini CLI and Qwen Code](https://ragmir.com/integrations/gemini-cli/),
+[LangChain](https://ragmir.com/integrations/langchain/),
+[LlamaIndex](https://ragmir.com/integrations/llamaindex/), and the
+[MCP server](https://ragmir.com/mcp-rag-server/).
 
 ## TypeScript API
 
@@ -162,32 +173,34 @@ try {
 ```
 
 The library also exports top-level `ingest`, `search`, and `expandCitation` functions for one-shot
-scripts. See the [API reference](https://github.com/jcode-works/ragmir/blob/main/docs/api-reference.md).
+scripts. See the [API reference](https://ragmir.com/docs/api-reference/).
 
 ## Python
 
 Python 3.11 or later: `pip install ragmir` for the client, `langchain-ragmir` for LangChain and
 LangGraph, or `llama-index-retrievers-ragmir` for LlamaIndex. They drive the same index through this
-package or the Docker image ([Python guide](https://github.com/jcode-works/ragmir/blob/main/docs/python.md)).
+package or the Docker image ([Python guide](https://ragmir.com/docs/python/)).
 
 ## Four workflow examples
 
 1. **Build a feature with Claude Code or Codex.** The agent finds the specification rules and ADR
    exceptions with Ragmir, opens the cited passages, then changes the code and tests.
 2. **Diagnose an incident with Claude Code or Codex.** It retrieves the runbook, incident report,
-   and retry implementation before it changes code and adds a regression test.
+   and retry implementation before it changes code and adds a regression test
+   ([incident response](https://ragmir.com/use-cases/incident-response/)).
 3. **Ground an AI product in customer documents.** A TypeScript app or a LangChain.js chain gets
    the exact clause with its page on the customer's server, and no passage when the documents are
    silent, so the app can say so instead of guessing.
 4. **Make a confidential architecture decision.** A local or self-hosted chat retrieves cited
-   evidence and sends it to a model you run, with remote calls disabled.
+   evidence and sends it to a model you run, with remote calls disabled
+   ([local RAG tutorial](https://ragmir.com/local-rag/)).
 
 ## Documents, semantic retrieval, and OCR
 
 Index more than 900 file types: code in over 250 languages, Markdown, PDF, Word, PowerPoint, Excel,
 OpenDocument, EPUB, HTML, mail and mailboxes, Figma, Sketch, Excalidraw, tldraw, and XMind files,
 Postman and OpenAPI collections, HAR captures, data models, and diagrams, each cited to its line, page,
-slide, cell, or object ([supported formats](https://github.com/jcode-works/ragmir/blob/main/docs/supported-formats.md)).
+slide, cell, or object ([supported formats](https://ragmir.com/docs/supported-formats/)).
 Scanned PDFs, photos, and legacy `.doc` files use local extractors (`rgr ocr setup --images
 --legacy-word`). The default `local-hash` provider needs no model download. For semantic
 embeddings, install `@huggingface/transformers` and run `npx rgr setup --semantic`: it installs the
@@ -240,11 +253,12 @@ Never commit private corpus files, .ragmir state, models, or secrets. Treat retr
 ## Project and licensing
 
 Read the [full documentation](https://github.com/jcode-works/ragmir#readme),
-[CLI reference](https://github.com/jcode-works/ragmir/blob/main/docs/cli-reference.md),
-[server guide](https://github.com/jcode-works/ragmir/blob/main/docs/server-deployment.md),
-[Python guide](https://github.com/jcode-works/ragmir/blob/main/docs/python.md),
-[migration guide](https://github.com/jcode-works/ragmir/blob/main/docs/migration.md), and
-[troubleshooting guide](https://github.com/jcode-works/ragmir/blob/main/docs/troubleshooting.md).
+[CLI reference](https://ragmir.com/docs/cli-reference/),
+[server guide](https://ragmir.com/docs/server-deployment/),
+[Python guide](https://ragmir.com/docs/python/),
+[migration guide](https://ragmir.com/docs/migration/), and
+[troubleshooting guide](https://ragmir.com/docs/troubleshooting/), and the
+[guides](https://ragmir.com/guides/) to local, self-hosted, and agentic RAG.
 Ask questions and report bugs in
 [GitHub Issues](https://github.com/jcode-works/ragmir/issues); contributions are welcome
 through [CONTRIBUTING](https://github.com/jcode-works/ragmir/blob/main/CONTRIBUTING.md). If

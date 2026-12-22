@@ -5,9 +5,9 @@ Do not publish from a local machine.
 
 ## Release Flow
 
-1. Start feature work from `develop` on a `feature/*`, `fix/*`, or `chore/*` branch.
-2. Open a pull request into `develop` and wait for required checks.
-3. From `main`, prepare a `release/*` branch containing the validated `develop` tree, then open a
+1. Start feature work from `staging` on a `feature/*`, `fix/*`, or `chore/*` branch.
+2. Open a pull request into `staging` and wait for required checks.
+3. From `main`, prepare a `release/*` branch containing the validated `staging` tree, then open a
    release pull request into `main`.
 4. Let the `Release npm` workflow run on `main`, or dispatch it manually from `main`.
 5. Approve the protected `npm-publish` environment when GitHub asks for review.
@@ -97,7 +97,7 @@ Verification:
 grouped changes, verification evidence, install commands, package links, artifacts, and a full
 changelog link. Semantic release stops before publishing if a release commit omits the contract.
 
-Write the body from the complete `develop` to `main` delta. Mention user-visible outcomes and the
+Write the body from the complete `staging` to `main` delta. Mention user-visible outcomes and the
 substantial engineering work behind them, not file counts, implementation trivia, or a raw list of
 commit subjects. Keep each line within the repository's commitlint limit.
 

@@ -43,13 +43,9 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
 
-      - name: Install pinned Node via mise
+      # mise.toml pins Node, and mise reads the pnpm version from package.json's packageManager.
+      - name: Install pinned Node and pnpm via mise
         run: mise install
-
-      - name: Set up pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@11.26.0 --activate
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

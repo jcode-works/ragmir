@@ -1,11 +1,11 @@
-# Official Ragmir images: the published `rgr` CLI and stdio MCP server on Node.js 22.
+# Official Ragmir images: the published `rgr` CLI and stdio MCP server on Node.js 26.
 #
 #   slim  ghcr.io/jcode-works/ragmir:<version>       local-hash retrieval, no model runtime
 #   full  ghcr.io/jcode-works/ragmir:<version>-full  adds the semantic model runtime and local OCR
 #
 # The release workflow builds both targets for linux/amd64 and linux/arm64 from the npm version it
 # just published. Mount the project to index at /workspace; the index stays on that mount.
-FROM node:22-bookworm-slim AS slim
+FROM node:26-trixie-slim AS slim
 
 ARG RAGMIR_VERSION
 

@@ -35,17 +35,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      # The landing's Astro needs Node 22.23.4 or later; the runner cache can hold an older 22.x.
+      # semantic-release 26 needs Node 26.13 or later; the runner cache can hold an older 26.x.
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           check-latest: true
 
+      # Node.js 25 and later no longer ship Corepack, so it comes from npm at a pinned version.
       - name: Set up pnpm
         run: |
+          npm install --global corepack@0.37.0
           corepack enable
-          corepack prepare pnpm@11.26.0 --activate
+          corepack prepare pnpm@12.30.1 --activate
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -203,7 +205,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
 
       - name: Set up Python
         uses: actions/setup-python@v7

@@ -1,10 +1,8 @@
 [tools]
-node = "22"
+node = "26"
 
 [settings]
 experimental = true
-
-[hooks]
-# Enables corepack after `mise install` so pnpm resolves to the version pinned
-# in package.json's `packageManager` field, without duplicating that version here.
-postinstall = "npx corepack enable"
+# Node.js 25 and later no longer ship Corepack: mise installs pnpm itself, at the version that
+# package.json's `packageManager` field pins, so the version is not duplicated here.
+idiomatic_version_file_enable_tools = ["pnpm"]

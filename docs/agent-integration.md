@@ -6,6 +6,7 @@ Ragmir is the retrieval layer for agentic RAG: it turns selected project files i
 cited evidence. Your agent decides what to search, expands the useful passages, checks whether
 more evidence is needed, then reasons, answers, or acts with its chosen model. Ragmir provides the
 CLI, TypeScript API, and MCP tools for that loop; it does not run an autonomous agent or a chatbot.
+[Agentic RAG](https://ragmir.com/agentic-rag/) explains the loop and when to use it.
 
 ## Four workflows
 
@@ -20,6 +21,7 @@ for exceptions, then updates code and tests with cited evidence.
 Ask the agent to investigate a checkout timeout from the runbook, incident report, and retry
 implementation. It retrieves the documented response rule, expands it, checks the related source,
 then prepares a small repair and regression test supported by citations.
+[RAG for incident response](https://ragmir.com/use-cases/incident-response/) walks through the case.
 
 ### Ground an AI product in customer documents
 
@@ -56,6 +58,9 @@ preserves source text without masking. Self-hosting alone is not a confidentiali
 See [data and security boundaries](../SECURITY-HARDENING.md) for the full boundary.
 
 ## Connect an agent through MCP
+
+[RAG MCP server](https://ragmir.com/mcp-rag-server/) describes the server's tools and limits, and
+[RAG vs MCP](https://ragmir.com/rag-vs-mcp/) how the protocol and the retrieval work together.
 
 From a project with Ragmir installed:
 
@@ -111,6 +116,10 @@ release from npm against the project the agent has open.
 | Gemini CLI | `gemini extensions install https://github.com/jcode-works/ragmir` |
 | Qwen Code | `qwen extensions install jcode-works/ragmir:ragmir` |
 | Cursor | Cursor Marketplace once listed; until then, copy `plugins/ragmir` to `~/.cursor/plugins/local/ragmir` |
+
+Each agent has its page on ragmir.com: [Claude Code](https://ragmir.com/integrations/claude-code/),
+[Codex](https://ragmir.com/integrations/codex/), [Cursor](https://ragmir.com/integrations/cursor/),
+and [Gemini CLI or Qwen Code](https://ragmir.com/integrations/gemini-cli/).
 
 Index each project once. In Claude Code, run `/ragmir:index`: Claude proposes the sources, asks
 before indexing, and builds the index with the same pinned release. Codex and Cursor use the
@@ -328,7 +337,8 @@ instructions. Quality evaluation and security diagnostics remain explicit CLI/li
 
 An MCP-capable local application can run the loop above with its chosen local model. For a minimal
 custom application, use Ragmir's library and the [Ollama chat API](https://docs.ollama.com/api/chat).
-Ragmir needs no Ollama dependency.
+Ragmir needs no Ollama dependency. The [local RAG tutorial](https://ragmir.com/local-rag/) builds
+the same setup step by step.
 
 Install and start Ollama separately, with a model already downloaded on your machine. Disable its
 cloud features using `"disable_ollama_cloud": true` in `~/.ollama/server.json`, then restart Ollama,

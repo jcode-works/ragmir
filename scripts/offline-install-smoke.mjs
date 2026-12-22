@@ -13,6 +13,11 @@ const packageManagerCli = process.env.npm_execpath
 if (!packageManagerCli) {
   throw new Error("offline:smoke must run through pnpm so npm_execpath is available.")
 }
+// pnpm runs either as a JavaScript entry (Corepack, npm) or as a standalone executable (mise, the
+// pnpm installer); npm_execpath names whichever started this script.
+const pnpmCommand = /\.[cm]?js$/u.test(packageManagerCli)
+  ? { command: process.execPath, args: [packageManagerCli] }
+  : { command: packageManagerCli, args: [] }
 
 const tempRoot = await mkdtemp(path.join(os.tmpdir(), "ragmir-offline-install-"))
 try {
@@ -40,13 +45,18 @@ try {
     )}\n`,
     "utf8",
   )
+  // LanceDB's optional dependencies bring ONNX Runtime and protobufjs, whose install scripts Ragmir
+  // never needs. pnpm 11 and later fail an install on unreviewed scripts, so the consumer denies
+  // them as the quick start documents, and the offline install below runs without
+  // --ignore-scripts to prove that setup.
+  await writeFile(
+    path.join(consumerRoot, "pnpm-workspace.yaml"),
+    "allowBuilds:\n  onnxruntime-node: false\n  protobufjs: false\n",
+    "utf8",
+  )
   await runPnpm(["install", "--lockfile-only", "--ignore-scripts"], consumerRoot)
   await runPnpm(["fetch", "--frozen-lockfile"], consumerRoot)
-  await runPnpm(
-    ["install", "--offline", "--frozen-lockfile", "--ignore-scripts"],
-    consumerRoot,
-    true,
-  )
+  await runPnpm(["install", "--offline", "--frozen-lockfile"], consumerRoot, true)
 
   // Windows bin shims are .cmd scripts that need a shell; run the packaged entry through node there.
   const installedCli =
@@ -88,9 +98,14 @@ try {
   const ttsInstalled = existsSync(
     path.join(consumerRoot, "node_modules", "@jcode.labs", "ragmir-tts"),
   )
-  const heavyInstalled = (await readdir(path.join(consumerRoot, "node_modules", ".pnpm"))).filter(
-    (entry) => /huggingface\+transformers|onnxruntime|^sharp@|node-llama-cpp/u.test(entry),
+  const storeEntries = await readdir(path.join(consumerRoot, "node_modules", ".pnpm"))
+  // LanceDB installs Transformers.js, ONNX Runtime, and Sharp as optional dependencies of embedding
+  // functions Ragmir never calls: they may be present, but local-hash must never load them
+  // (forbiddenResolutions), and no chat model runtime may be installed.
+  const semanticRuntimeInstalled = storeEntries.filter((entry) =>
+    /huggingface\+transformers|onnxruntime|^sharp@/u.test(entry),
   )
+  const chatRuntimeInstalled = storeEntries.filter((entry) => /node-llama-cpp/u.test(entry))
   const passed =
     result.provider === "local-hash" &&
     result.indexedFiles === 1 &&
@@ -98,7 +113,7 @@ try {
     Array.isArray(result.forbiddenResolutions) &&
     result.forbiddenResolutions.length === 0 &&
     installedVersion.stdout.trim().length > 0 &&
-    heavyInstalled.length === 0 &&
+    chatRuntimeInstalled.length === 0 &&
     result.missingSemanticRuntimeExplained === true &&
     !chatInstalled &&
     !ttsInstalled
@@ -108,7 +123,8 @@ try {
       preloadMode: "lockfile-and-tarballs",
       installMode: "pnpm-offline-frozen-store",
       installedCliVersion: installedVersion.stdout.trim(),
-      heavyInstalled,
+      semanticRuntimeInstalled,
+      chatRuntimeInstalled,
       chatInstalled,
       ttsInstalled,
       passed,
@@ -122,7 +138,7 @@ try {
 }
 
 async function runPnpm(args, cwd, offline = false) {
-  await execFileAsync(process.execPath, [packageManagerCli, ...args], {
+  await execFileAsync(pnpmCommand.command, [...pnpmCommand.args, ...args], {
     cwd,
     env: offline ? offlineEnvironment() : process.env,
     maxBuffer: 16 * 1_024 * 1_024,
@@ -146,10 +162,16 @@ import path from "node:path"
 
 const forbidden = /(?:@huggingface\\/transformers|onnxruntime|sharp)/iu
 const forbiddenResolutions = []
-let checkingMissingPeer = false
+let hideTransformers = false
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (!checkingMissingPeer && forbidden.test(specifier)) {
+    if (hideTransformers && specifier === "@huggingface/transformers") {
+      // LanceDB installs Transformers.js, so hide it to check what a project without it sees.
+      const error = new Error(\`Cannot find package '@huggingface/transformers' imported from \${context.parentURL}\`)
+      error.code = "ERR_MODULE_NOT_FOUND"
+      throw error
+    }
+    if (!hideTransformers && forbidden.test(specifier)) {
       forbiddenResolutions.push(specifier)
       throw new Error(\`local-hash attempted to load forbidden runtime \${specifier}.\`)
     }
@@ -171,8 +193,8 @@ const ingestion = await ingest({ cwd: projectRoot })
 const results = await search("PORTABLE-EVIDENCE local retrieval", { cwd: projectRoot, topK: 1 })
 const expanded = await expandCitation(results[0].citation, { cwd: projectRoot })
 if (!expanded.found) throw new Error("Packed citation expansion failed")
-// Disable the resolution guard only for this explicit missing-runtime check.
-checkingMissingPeer = true
+// Only this explicit missing-runtime check selects the semantic provider.
+hideTransformers = true
 let missingSemanticRuntimeExplained = false
 await writeFile(path.join(projectRoot, ".ragmir", "config.json"), JSON.stringify({ embeddingProvider: "transformers" }))
 const missing = await ingest({ cwd: projectRoot, rebuild: true }).catch((error) => ({ errors: [{ message: error.message }] }))

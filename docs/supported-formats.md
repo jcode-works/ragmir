@@ -7,6 +7,7 @@ result carries a citation an agent can quote and open again: lines for text, pag
 sheets and cells, EPUB spine items, a passage number for reformatted text, or a named section for
 one object of a mailbox, design file, data model, diagram, API description, or collection.
 `rgr audit --unsupported` lists the files of your sources that Ragmir skipped.
+[RAG citations](https://ragmir.com/rag-citations/) shows what each format's citation looks like.
 
 ## Every format
 

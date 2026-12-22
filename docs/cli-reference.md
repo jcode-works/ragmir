@@ -407,8 +407,9 @@ rgr trust            # review settings from project config files; --yes, --list,
 
 ## Measure retrieval quality
 
-A golden file holds real questions and the evidence each one needs. Commit it next to the
-configuration (and exclude it from `sources` if a glob matches it), then gate CI on the run:
+A golden file holds real questions and the evidence each one needs, like the questions behind the
+published [benchmarks](https://ragmir.com/benchmarks/). Commit it next to the configuration (and
+exclude it from `sources` if a glob matches it), then gate CI on the run:
 
 ```json
 {

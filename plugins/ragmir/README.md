@@ -33,8 +33,11 @@ desktop chat, and mobile apps cannot reach local files, so they cannot use it.
 The same folder also installs in OpenAI Codex (`codex plugin marketplace add
 jcode-works/ragmir`, then `codex plugin add ragmir@ragmir`), Cursor (copy it to
 `~/.cursor/plugins/local/ragmir`), Gemini CLI, and Qwen Code; the
-[agent integration guide](https://github.com/jcode-works/ragmir/blob/main/docs/agent-integration.md#plugins-and-extensions-for-coding-agents)
-lists every command.
+[agent integration guide](https://ragmir.com/docs/agent-integration/#plugins-and-extensions-for-coding-agents)
+lists every command, and each tool has its page:
+[Claude Code](https://ragmir.com/integrations/claude-code/),
+[Codex](https://ragmir.com/integrations/codex/), [Cursor](https://ragmir.com/integrations/cursor/),
+and [Gemini CLI or Qwen Code](https://ragmir.com/integrations/gemini-cli/).
 
 Ragmir is open source under AGPL-3.0, with a commercial license available. Documentation:
-<https://github.com/jcode-works/ragmir>.
+<https://ragmir.com/docs/>; source: <https://github.com/jcode-works/ragmir>.

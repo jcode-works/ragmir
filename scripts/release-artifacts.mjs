@@ -199,7 +199,16 @@ async function sha256Files(directory) {
 }
 
 async function buildCycloneDxSbom() {
-  const lockfile = YAML.parse(await readFile(path.join(repoRoot, "pnpm-lock.yaml"), "utf8"))
+  // pnpm 12 writes the pnpm release it pins as a first YAML document, before the document that
+  // locks the project's dependencies.
+  const documents = YAML.parseAllDocuments(
+    await readFile(path.join(repoRoot, "pnpm-lock.yaml"), "utf8"),
+  )
+  const lockfileDocument = documents.at(-1)
+  if (!lockfileDocument || documents.some((document) => document.errors.length > 0)) {
+    throw new Error("pnpm-lock.yaml must parse as YAML and lock the project's dependencies.")
+  }
+  const lockfile = lockfileDocument.toJS()
   const components = Object.keys(lockfile.packages ?? {})
     .map(parsePnpmPackageKey)
     .filter((component) => component !== null)

@@ -47,7 +47,8 @@ Bake the configuration in and pin dependencies with a lockfile:
 FROM node:22-bookworm-slim
 WORKDIR /srv/ragmir
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+# Ragmir does not use the CUDA provider that ONNX Runtime would download on linux/amd64.
+RUN ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=dev
 COPY ragmir.config.json ./
 RUN mkdir -p /var/lib/ragmir && chown node:node /var/lib/ragmir
 USER node

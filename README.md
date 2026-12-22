@@ -76,6 +76,10 @@ search index built for documents.
 
 On a small code repository, the agent's own search is often enough, and grep stays the tool to list
 every occurrence or match a regex: Ragmir returns ranked passages.
+[Does Claude Code use RAG?](https://ragmir.com/claude-code-rag/) measures that first pass against
+Ragmir on 89 questions, and
+[Claude alone or Claude with Ragmir](https://ragmir.com/compare/claude-vs-rag/) says when the
+index helps.
 
 ## What teams shipping RAG get
 
@@ -120,18 +124,19 @@ Everything between your files and a cited answer, on your machine.
 | Area | What Ragmir does |
 | --- | --- |
 | **Index** | More than 900 file types: code in 250+ languages, Office, PDF, mail, design and API exports. Local OCR for scans, photos, and legacy Word files when you enable it. Only changed files are read again, and Git hooks keep the index fresh. `.env` files, keys, and certificates never reach the index. |
-| **Search** | Keywords and vectors in an embedded index, with no API key, GPU, or vector database. A local semantic model sized for your machine, or Ollama and vLLM. The agent's keywords, paraphrases, and likely answers fused into one ranking. Excerpts that start at the lines that answer, and the words no file contains. |
-| **Cite** | Lines, PDF pages, slides, spreadsheet cells, or exported objects. Neighbouring passages, or a whole document window by window. Weak support, edited files, and moved passages flagged. No passage when the documents do not cover the question. |
+| **Search** | Keywords and vectors in an embedded index, with [no API key, GPU, or vector database](https://ragmir.com/rag-without-vector-database/). A local semantic model sized for your machine, or Ollama and vLLM. The agent's keywords, paraphrases, and likely answers fused into one ranking. Excerpts that start at the lines that answer, and the words no file contains. |
+| **Cite** | [Lines, PDF pages, slides, spreadsheet cells, or exported objects](https://ragmir.com/rag-citations/). Neighbouring passages, or a whole document window by window. Weak support, edited files, and moved passages flagged. No passage when the documents do not cover the question. |
 | **Maintain** | Markdown wiki pages with titles, descriptions, and sources from front matter. Links, backlinks, and document outlines. The files edited since an agent's last pass. A knowledge audit for broken links, missing pages, outdated citations, and stale sources. |
-| **Connect** | Plugins and extensions for Claude Code, Codex, Cursor, Gemini CLI, and Qwen Code. An MCP server with six tools and cited-answer prompts, listed in the MCP Registry. TypeScript, LangChain.js, Python, LangChain, and LlamaIndex. Agent Skills for retrieval, setup, build, evaluation, and wiki work. |
+| **Connect** | [Plugins and extensions](https://ragmir.com/integrations/) for Claude Code, Codex, Cursor, Gemini CLI, and Qwen Code. An [MCP server](https://ragmir.com/mcp-rag-server/) with six tools and cited-answer prompts, listed in the MCP Registry. TypeScript, LangChain.js, Python, LangChain, and LlamaIndex. Agent Skills for retrieval, setup, build, evaluation, and wiki work. |
 | **Measure** | `rgr evaluate` scores retrieval and exact citations on your own questions. Questions that must return nothing stay refused. The signed change per metric and category against a baseline. Thresholds that fail a build when retrieval regresses. |
-| **Deploy** | From a laptop to an offline server, in containers as a non-root user on a read-only filesystem. Docker images with the CLI and MCP server, without Node.js; the full image adds semantic retrieval and OCR. The last validated index serves until its replacement passes. `rgr doctor` names what is missing, stale, or misconfigured. |
+| **Deploy** | From a laptop to an [offline server](https://ragmir.com/air-gapped-rag/), in containers as a non-root user on a read-only filesystem. Docker images with the CLI and MCP server, without Node.js; the full image adds semantic retrieval and OCR. The last validated index serves until its replacement passes. `rgr doctor` names what is missing, stale, or misconfigured. |
 | **Control** | No telemetry, account, or hosted store. `rgr trust` holds back commands and remote endpoints from a cloned config. No model is fetched without your approval. Any model, switched without re-indexing. |
 
 ## Ship RAG where the documents live
 
-Forward deployed engineers and AI-native teams use Ragmir to stand up retrieval inside the
-environment that owns the documents: a laptop for the first cited demo, then the customer's server.
+[Forward deployed engineers](https://ragmir.com/use-cases/forward-deployed-engineers/) and AI-native
+teams use Ragmir to stand up retrieval inside the environment that owns the documents: a laptop for
+the first cited demo, then the customer's server.
 
 - **A data path you can sign.** Parsing, embeddings, the index, and search run in one Node.js
   process. There is no embedding API, vector database, telemetry, or hosted store to declare in a
@@ -142,7 +147,8 @@ environment that owns the documents: a laptop for the first cited demo, then the
 - **Any server.** Linux, macOS, and Windows are tested on every release, and Debian or Alpine
   containers run it as a non-root user with a read-only root filesystem and no network. The
   [server guide](./docs/server-deployment.md) has a working Dockerfile, and the official images
-  run anywhere Docker does ([Docker guide](./docs/docker.md)).
+  run anywhere Docker does ([Docker guide](./docs/docker.md));
+  [self-hosted RAG](https://ragmir.com/self-hosted-rag/) walks through a VPS or on-premise server.
 - **A clean handoff.** One committed `ragmir.config.json`, `rgr doctor` for diagnosis, and upgrades
   that keep the last validated index until its replacement passes.
 
@@ -160,6 +166,10 @@ pnpm exec rgr sources add "docs/**/*.md" "specs/**/*.docx" "src/**/*.ts"
 pnpm exec rgr ingest
 pnpm exec rgr search "authentication contract" --compact
 ```
+
+If pnpm 11 or later stops with `ERR_PNPM_IGNORED_BUILDS`, deny the two install scripts Ragmir never
+needs, then install again: `pnpm approve-builds '!onnxruntime-node' '!protobufjs'` and
+`pnpm install`. pnpm records that choice in `pnpm-workspace.yaml`.
 
 Use `--agents claude`, `codex`, `kimi`, `opencode`, `cline`, or a comma-separated list. Ragmir
 writes ignored local state under `.ragmir/` and can read a committed `ragmir.config.json`, so a
@@ -259,17 +269,17 @@ LangChain.js retriever, the MCP server for any client, or the TypeScript API.
 
 | Agent or framework | Setup |
 | --- | --- |
-| Claude Code | `/plugin install ragmir --marketplace jcode-works/ragmir`, then `/ragmir:index` ([plugins](./docs/agent-integration.md#plugins-and-extensions-for-coding-agents)); or `rgr setup --agents claude` for a project MCP server |
-| OpenAI Codex | `codex plugin marketplace add jcode-works/ragmir`, then `codex plugin add ragmir@ragmir`; or `rgr setup --agents codex` |
-| Cursor | Cursor plugin in [`plugins/ragmir`](./plugins/ragmir) ([plugins](./docs/agent-integration.md#plugins-and-extensions-for-coding-agents)) |
-| Gemini CLI | `gemini extensions install https://github.com/jcode-works/ragmir` |
-| Qwen Code | `qwen extensions install jcode-works/ragmir:ragmir` |
+| Claude Code | `/plugin install ragmir --marketplace jcode-works/ragmir`, then `/ragmir:index` ([plugins](./docs/agent-integration.md#plugins-and-extensions-for-coding-agents)); or `rgr setup --agents claude` for a project MCP server ([guide](https://ragmir.com/integrations/claude-code/)) |
+| OpenAI Codex | `codex plugin marketplace add jcode-works/ragmir`, then `codex plugin add ragmir@ragmir`; or `rgr setup --agents codex` ([guide](https://ragmir.com/integrations/codex/)) |
+| Cursor | Cursor plugin in [`plugins/ragmir`](./plugins/ragmir) ([plugins](./docs/agent-integration.md#plugins-and-extensions-for-coding-agents), [guide](https://ragmir.com/integrations/cursor/)) |
+| Gemini CLI | `gemini extensions install https://github.com/jcode-works/ragmir` ([guide](https://ragmir.com/integrations/gemini-cli/)) |
+| Qwen Code | `qwen extensions install jcode-works/ragmir:ragmir` ([guide](https://ragmir.com/integrations/gemini-cli/)) |
 | Kimi, OpenCode, Cline | `rgr setup --agents kimi,opencode,cline` |
-| Any MCP client over stdio | `node .ragmir/run.cjs serve-mcp`, or `io.github.jcode-works/ragmir` in the MCP Registry |
+| Any MCP client over stdio | `node .ragmir/run.cjs serve-mcp`, or `io.github.jcode-works/ragmir` in the MCP Registry ([RAG MCP server](https://ragmir.com/mcp-rag-server/)) |
 | Any agent that loads skills | `npx skills add jcode-works/ragmir` installs the retrieval, setup, build, evaluation, and wiki [skills](./skills) ([skills.sh](https://skills.sh/jcode-works/ragmir)) |
-| LangChain.js and LangGraph.js | `RagmirRetriever` for chains, `createRagmirTools` for agents, from `@jcode.labs/ragmir/langchain` ([API](./docs/api-reference.md#langchainjs-retriever-and-agent-tools)) |
-| Python | `pip install ragmir` for the client, `langchain-ragmir` for LangChain and LangGraph, `llama-index-retrievers-ragmir` for LlamaIndex ([Python guide](./docs/python.md)) |
-| Local models such as Ollama | [Local model example](./docs/agent-integration.md#confidential-chat-local-model-example) |
+| LangChain.js and LangGraph.js | `RagmirRetriever` for chains, `createRagmirTools` for agents, from `@jcode.labs/ragmir/langchain` ([API](./docs/api-reference.md#langchainjs-retriever-and-agent-tools), [guide](https://ragmir.com/integrations/langchain/)) |
+| Python | `pip install ragmir` for the client, `langchain-ragmir` for LangChain and LangGraph, `llama-index-retrievers-ragmir` for LlamaIndex ([Python guide](./docs/python.md); [LangChain](https://ragmir.com/integrations/langchain/) and [LlamaIndex](https://ragmir.com/integrations/llamaindex/) pages) |
+| Local models such as Ollama | [Local model example](./docs/agent-integration.md#confidential-chat-local-model-example), [local RAG tutorial](https://ragmir.com/local-rag/) |
 | Docker, without Node.js | `docker run --rm -v "$PWD:/workspace" ghcr.io/jcode-works/ragmir`, or `:full` for semantic retrieval and OCR ([Docker guide](./docs/docker.md)) |
 | Your own application | `createRagmirClient()` from the TypeScript API |
 
@@ -288,6 +298,7 @@ notice names question words that no indexed passage holds. Prompts ask for a ful
 knowledge audit finds (`audit-knowledge`).
 Its instructions name the base it serves. Register it per project: a server registered for every
 project answers unrelated workspaces too, and `rgr doctor` flags it.
+[RAG vs MCP](https://ragmir.com/rag-vs-mcp/) explains what the protocol and the retrieval each do.
 
 ## Python
 
@@ -344,7 +355,7 @@ and `expandCitation` are available for one-shot scripts. See the [API reference]
 | Workflow | Ask | Ragmir provides |
 | --- | --- | --- |
 | Build a feature with Claude Code or Codex | "Implement account recovery from the specification and authentication ADR. Cite your sources." | The rules, the exceptions, and the code that defines them. |
-| Diagnose an incident with Claude Code or Codex | "Investigate the checkout timeout from the runbook, incident report, and retry code." | Operational guidance first, then the implementation to change. |
+| Diagnose an incident with Claude Code or Codex | "Investigate the checkout timeout from the runbook, incident report, and retry code." | Operational guidance first, then the implementation to change ([incident response](https://ragmir.com/use-cases/incident-response/)). |
 | Ground an AI product in customer documents with LangChain.js | "What is the termination notice period in the Acme contract?" | The exact clause with its page, or no passage when the documents are silent. |
 | Decide confidentially with a local or self-hosted chat | "Should attachments go in PostgreSQL or object storage? Show the supporting passages." | Cited evidence for a model you run on your machine or servers. |
 
@@ -355,12 +366,18 @@ application calls. A local index does not make either conversation local.
 local or self-hosted chat client. Ragmir does not bundle a chat or a generation model; scripts can
 use the same retrieval API without one.
 
-The same retrieval works on personal corpora: the research and past transcripts behind a YouTube
-script, a lifetime of paperwork such as bank statements and payslips, or a whole career history
-matched against job offers. Pair it with a local model such as Ollama to keep every passage on the
-machine.
+The same retrieval works on personal corpora: the research and past transcripts behind a
+[YouTube script](https://ragmir.com/use-cases/youtube-research/), a lifetime of
+[paperwork](https://ragmir.com/use-cases/paperwork/) such as bank statements and payslips, or a
+whole career history matched against [job offers](https://ragmir.com/use-cases/job-search/). Pair it
+with a local model such as Ollama to keep every passage on the machine.
 
 ## Benchmarks
+
+[ragmir.com/benchmarks](https://ragmir.com/benchmarks/) publishes the method, the dated results,
+and the raw reports, and the
+[case study of this repository](https://ragmir.com/case-studies/ragmir-repository/) shows the
+configuration behind them.
 
 ### Real projects
 
@@ -431,6 +448,9 @@ Ragmir has no telemetry or hosted storage. It does not host documents, bundle a 
 HTTP port, and it preserves source text without masking. Confidentiality depends on the whole path
 through the consuming app, model, tools, and logs. Sensitive-file exclusions and local permission
 checks remain, but do not replace source selection or access control.
+
+[Local or cloud RAG](https://ragmir.com/local-vs-cloud-rag/) lists the models and the machine each
+setup needs, and [air-gapped RAG](https://ragmir.com/air-gapped-rag/) covers a base with no egress.
 
 ## Semantic retrieval and OCR
 
@@ -554,6 +574,10 @@ then run `rgr ingest`. Monorepos can keep separate bases, selected with `rgr bas
 `--project-root`.
 
 ## Documentation
+
+Each guide is also on [ragmir.com/docs](https://ragmir.com/docs/). The site adds
+[guides](https://ragmir.com/guides/) such as [agentic RAG](https://ragmir.com/agentic-rag/), and a
+[page per integration](https://ragmir.com/integrations/).
 
 - [Quick start](./docs/quick-start.md)
 - [CLI reference](./docs/cli-reference.md)

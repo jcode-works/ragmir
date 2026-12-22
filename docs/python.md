@@ -139,6 +139,9 @@ async def search(q: str):
 
 ## LangChain and LangGraph
 
+The [LangChain integration page](https://ragmir.com/integrations/langchain/) shows the retriever
+and the agent tools in Python and JavaScript.
+
 `RagmirRetriever` returns LangChain documents whose metadata keeps the citation:
 
 ```python
@@ -171,6 +174,9 @@ passage or the files with a close name. Both support `invoke` and `ainvoke`, and
 standard retriever and tool test suites.
 
 ## LlamaIndex
+
+The [LlamaIndex integration page](https://ragmir.com/integrations/llamaindex/) walks through a
+query engine over local files.
 
 ```python
 from llama_index.core.query_engine import RetrieverQueryEngine

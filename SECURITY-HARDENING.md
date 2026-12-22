@@ -39,6 +39,24 @@ passages and needs the same protection as the documents. See the
   and runs with the operator's filesystem and process authority. Ragmir does not sandbox an
   arbitrary executable or prevent it from accessing the network.
 
+## Dependency advisories
+
+Checked on December 21, 2026, `pnpm audit` reports no known vulnerability in Ragmir's
+dependencies. Two advisories that some scanners still report concern versions Ragmir no longer
+uses or code paths it does not expose:
+
+- **CVE-2026-122146 in `fflate` 0.8.3 and earlier.** It concerns `unzipSync`, which Ragmir uses to
+  read the Office, EPUB, and Figma files of the sources you select. Ragmir requires `fflate` 0.8.4,
+  released on December 7, 2026, which fixes crashes and a hang in `unzipSync` and validates input
+  against the DEFLATE bound. Ragmir still decompresses only the text entries it reads and rejects
+  the file when one declares more than 25 MB, when they declare more than 50 MB together, or when
+  there are more than 512 of them.
+- **CVE-2026-112366 in `picomatch` 4.0.7 and earlier.** GitHub withdrew its advisory. It concerned
+  crafted glob patterns, and Ragmir matches only the globs of its own configuration, never MCP
+  input or indexed content.
+
+Ragmir moves to a fixed release of each dependency as soon as one exists.
+
 ## Inspect a workspace
 
 ```bash

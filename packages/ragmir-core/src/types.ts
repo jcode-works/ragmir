@@ -339,10 +339,7 @@ export interface SourceFile {
 }
 
 export type SkippedSourceReason =
-  | "unsupported-extension"
-  | "oversized"
-  | "sensitive-name"
-  | "path-collision"
+  "unsupported-extension" | "oversized" | "sensitive-name" | "path-collision"
 
 export interface SkippedSourceFile {
   relativePath: string
@@ -542,11 +539,7 @@ export type IngestionFileStage = "pending" | "parsed" | "embedded" | "indexed" |
 export type IngestionRunMode = "incremental" | "rebuild"
 
 export type IngestionRunStatus =
-  | "running"
-  | "interrupted"
-  | "failed"
-  | "completed"
-  | "completed_with_errors"
+  "running" | "interrupted" | "failed" | "completed" | "completed_with_errors"
 
 export interface IngestionProgress {
   runId: string

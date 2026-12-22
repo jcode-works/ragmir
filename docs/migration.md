@@ -1,7 +1,34 @@
 # Migration to focused retrieval
 
+> On the web: [ragmir.com/docs/migration](https://ragmir.com/docs/migration/)
+
 This is a breaking surface change. Ragmir now concentrates on local indexing, search, exact
 citations, OCR, and integration with developer agents.
+
+## Keyword ranks lead hybrid fusion (6.21)
+
+Hybrid search fused its candidate lists by reciprocal rank with `k = 60` and, with a Transformers
+model, equal weights. At `k = 60` the passage a list ranks first scores only 1.17 times the one it
+ranks eleventh, so rank differences barely counted, and at equal weights the vector neighbors of a
+question's common words crowded out the passages that hold its rarer ones. Fusion now uses
+`k = 10`, where the first scores twice the eleventh, and Transformers vectors weigh half as much as
+keyword ranks. `local-hash` vectors keep their weight of 0.01.
+
+Measured with `rgr evaluate` on golden sets from three corpora (this repository, French office
+documents, and a product codebase), `local-hash` MRR@10 rose on all three, from 0.52 to 0.59 on
+this repository, and no refusal changed. With `multilingual-e5-small` and `mxbai-embed-xsmall-v1`,
+MRR@10 rose by about 0.10 on three of the four indexes and fell by 0.015 on the French documents
+with e5. On average the right file reached the top 3 for 74% of questions instead of 67%, and the
+top 10 for 0.9 points fewer.
+
+Evidence matching also stops refusing three kinds of correct passage. A year in the question
+matches a date written `18.05.2026`, a qualified name such as `push_subscription.fcm_token`
+matches a schema that declares the table and the column apart, and a dotted abbreviation such as
+"e.g." is no longer an identifier a passage must contain.
+
+The ranking policy moves to version 12. No index needs rebuilding, because ranking is applied at
+search time, but a stored retrieval-quality report no longer verifies the active policy: rerun
+`rgr evaluate`.
 
 ## A strong vector match stops rescuing near-domain questions (6.20)
 

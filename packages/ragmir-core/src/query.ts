@@ -73,7 +73,7 @@ import {
 } from "./source-weights.js"
 import type { IndexReadSnapshot } from "./store.js"
 import { closeIndexReadSnapshot, loadIndexReadSnapshot, readIndexManifest } from "./store.js"
-import { normalizeForMatch, tokenize } from "./text.js"
+import { isDottedAbbreviation, normalizeForMatch, tokenize } from "./text.js"
 import {
   exclusionMatcher,
   formulationKeywords,
@@ -572,9 +572,9 @@ function absentQueryTerms(
   )
 }
 
-// The question's own lists weigh twice a formulation's, so an agent's alternatives add evidence
-// without outranking what the question itself found. A hypothetical answer holds many words and
-// weighs half again.
+// A formulation's keyword list weighs half the question's own, so an agent's alternatives add
+// evidence without outranking what the question itself found. A hypothetical answer holds many
+// words and weighs half again.
 const FORMULATION_WEIGHT = 0.5
 const HYDE_WEIGHT = 0.25
 const DISTANCE_BATCH_SIZE = 200
@@ -2052,7 +2052,9 @@ function lexicalQuery(
   const identifierTerms = [...normalizeForMatch(query).matchAll(LEXICAL_IDENTIFIER_PATTERN)]
     .map((match) => match[0])
     .filter(Boolean)
-  const identifiers = [...new Set(identifierTerms)]
+  const identifiers = [...new Set(identifierTerms)].filter(
+    (identifier) => !isDottedAbbreviation(identifier),
+  )
   // Only identifiers with a digit, underscore, or dot must match exactly. Hyphenated words such as
   // "t-score" or the French "est-elle" boost the passages that contain them without excluding others.
   const exactIdentifiers = identifiers.filter((identifier) => /[\d_.]/u.test(identifier))

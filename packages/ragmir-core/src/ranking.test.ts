@@ -32,7 +32,7 @@ describe("hybrid ranking", () => {
     const alpha = row("alpha.md", "Shared policy evidence.", { distance: 0.5, score: 3 })
     const beta = row("beta.md", "Shared policy evidence.", { distance: 0.5, score: 3 })
     const policy = rankingPolicyFor("local-hash", "balanced", 1)
-    expect(policy.version).toBe(11)
+    expect(policy.version).toBe(12)
 
     const forward = rankHybridRows("policy evidence", [beta, alpha], [alpha, beta], policy)
     const reversed = rankHybridRows("policy evidence", [alpha, beta], [beta, alpha], policy)
@@ -98,6 +98,38 @@ describe("hybrid ranking", () => {
     expect(candidatePassesAbstention("payments.capture.status", other, policy)).toBe(false)
   })
 
+  it("should accept a qualified name whose parts a schema declares apart", () => {
+    const policy = rankingPolicyFor("local-hash", "balanced", 1)
+    const migration = row(
+      "0021_cold_cassandra_nova.sql",
+      "ALTER TABLE `push_subscription` ADD `fcm_token` text;\n" +
+        "CREATE UNIQUE INDEX `push_subscription_fcm_token_unique` ON `push_subscription` (`fcm_token`);",
+      { distance: 1.2 },
+    )
+    const other = row("0020.sql", "ALTER TABLE `push_subscription` ADD `endpoint` text;", {
+      distance: 1.2,
+    })
+    const question = "Which migration adds the unique index on push_subscription.fcm_token?"
+    expect(candidatePassesAbstention(question, migration, policy)).toBe(true)
+    expect(candidatePassesAbstention(question, other, policy)).toBe(false)
+  })
+
+  it("should find a year or code inside a dotted date or compound name", () => {
+    const policy = rankingPolicyFor("local-hash", "balanced", 1)
+    const minutes = row("minutes.docx", "Réunion technique - 18.05.2026\nSpring Boot 4.0.5", {})
+    const other = row("weekly.docx", "Point hebdomadaire Spring Boot", {})
+    const question = "Quelle version de Spring Boot a été arrêtée le 18 mai 2026 ?"
+    expect(candidatePassesAbstention(question, minutes, policy)).toBe(true)
+    expect(candidatePassesAbstention(question, other, policy)).toBe(false)
+  })
+
+  it("should not treat a dotted abbreviation as an identifier", () => {
+    expect(queryEvidence("How are retries configured, e.g. for the API?").anchors).toEqual([])
+    expect(queryEvidence("Which payments.capture.status values exist?").anchors).toEqual([
+      "payments.capture.status",
+    ])
+  })
+
   it("should reject common words as the only lexical evidence in English and French", () => {
     const policy = rankingPolicyFor("local-hash", "balanced", 1)
     const document = row(
@@ -116,32 +148,30 @@ describe("hybrid ranking", () => {
     expect(candidatePassesAbstention("Who can approve a refund?", document, policy)).toBe(true)
   })
 
-  it("should let BM25 evidence lead when the local-hash vector disagrees", () => {
-    const lexicalLeader = row("lexical.md", "Refund approval owner.", { distance: 0.3, score: 9 })
-    const vectorLeader = row("vector.md", "Refund approval.", { distance: 0.1, score: 8 })
-    const filler = row("filler.md", "Refund.", { distance: 0.2 })
-    const vectorRows = [vectorLeader, filler, lexicalLeader]
-    const lexicalRows = [lexicalLeader, vectorLeader]
+  it("should let BM25 evidence lead unless a model's vector ranks clearly disagree", () => {
+    // The keyword leader is the vector's second choice at 0.12, or only its fifth at 0.3.
+    const ranked = (lexicalDistance: number, policy: ReturnType<typeof rankingPolicyFor>) => {
+      const lexicalLeader = row("lexical.md", "Refund approval owner.", {
+        distance: lexicalDistance,
+        score: 9,
+      })
+      const vectorLeader = row("vector.md", "Refund approval.", { distance: 0.1, score: 8 })
+      const fillers = ["one", "two", "three"].map((name, index) =>
+        row(`${name}.md`, "Refund.", { distance: 0.15 + index / 100 }),
+      )
+      return rankHybridRows(
+        "refund approval owner",
+        [vectorLeader, lexicalLeader, ...fillers],
+        [lexicalLeader, vectorLeader],
+        policy,
+      ).map(({ row: value }) => value.relativePath)
+    }
+    const hashed = rankingPolicyFor("local-hash", "balanced", 1)
+    const semantic = rankingPolicyFor("transformers", "balanced", 1)
 
-    const hashed = rankHybridRows(
-      "refund approval owner",
-      vectorRows,
-      lexicalRows,
-      rankingPolicyFor("local-hash", "balanced", 1),
-    )
-    const semantic = rankHybridRows(
-      "refund approval owner",
-      vectorRows,
-      lexicalRows,
-      rankingPolicyFor("transformers", "balanced", 1),
-    )
-
-    expect(hashed.map(({ row: value }) => value.relativePath)).toEqual([
-      "lexical.md",
-      "vector.md",
-      "filler.md",
-    ])
-    expect(semantic[0]?.row.relativePath).toBe("vector.md")
+    expect(ranked(0.3, hashed)).toEqual(["lexical.md", "vector.md", "one.md", "two.md", "three.md"])
+    expect(ranked(0.12, semantic)[0]).toBe("lexical.md")
+    expect(ranked(0.3, semantic)[0]).toBe("vector.md")
   })
 
   it("should fuse formulation lists with half weight and pool what only they found", () => {
@@ -239,11 +269,19 @@ describe("hybrid ranking", () => {
   })
 
   it("should size fusion candidates so an unseen row cannot outrank the demanded rows", () => {
-    for (const demand of [1, 4, 40, 400]) {
-      const depth = fusionCandidateDepth(demand)
-      const unseenBest = 2 / (60 + depth + 1)
-      const demandedWorst = 1 / (60 + demand)
-      expect(unseenBest).toBeLessThan(demandedWorst)
+    for (const provider of ["local-hash", "transformers"] as const) {
+      const policy = rankingPolicyFor(
+        provider,
+        "balanced",
+        1,
+        "mixedbread-ai/mxbai-embed-xsmall-v1",
+      )
+      for (const demand of [1, 4, 40, 400]) {
+        const depth = fusionCandidateDepth(demand)
+        const unseenBest = (policy.vectorWeight + policy.lexicalWeight) / (policy.rrfK + depth + 1)
+        const demandedWorst = policy.lexicalWeight / (policy.rrfK + demand)
+        expect(unseenBest).toBeLessThan(demandedWorst)
+      }
     }
   })
 })

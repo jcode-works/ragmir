@@ -1,5 +1,7 @@
 # Configuration
 
+> On the web: [ragmir.com/docs/configuration](https://ragmir.com/docs/configuration/)
+
 Ragmir reads its configuration from the current directory or an ancestor. Start with `rgr setup`;
 edit JSON only for a real need.
 
@@ -103,16 +105,20 @@ profile value. `rgr setup` leaves both unset; configs created by earlier version
 
 `demand` is `topK * ceil(4 / maxChunksPerDocument)`, with a minimum multiplier of one. This internal
 over-retrieval gives the diversity pass enough lower-ranked documents before final truncation.
-`depth` is `60 + 2 x demand`, rounded up after the profile margin. With reciprocal-rank fusion at
-`k = 60`, a passage outside that depth in every candidate list cannot outrank the `demand`-th fused
-passage, so deeper pools only add reads. For example, `topK = 10` with the default document cap
+`depth` is `60 + 2 x demand`, rounded up after the profile margin. With the fusion constant and
+weights below, a passage outside that depth in every candidate list cannot outrank the `demand`-th
+fused passage, so deeper pools only add reads. For example, `topK = 10` with the default document cap
 retrieves 210 vector and 210 FTS candidates in the `quality` profile. Vector candidates are capped
 at 1,000 and FTS candidates at 4,000, independently from the complete-scan batch size. Exact file
 paths use a bounded scalar variant. Controlled exact-phrase, identifier, and fuzzy rare-term queries
 expand only a primary pool that cannot fill the demand, preserving established ranks. A query
 identifier with a digit, underscore, or dot, such as `AUTH_REDIRECT_ORIGIN_X17`, must match exactly;
 a hyphen-only word such as "T-score" or the French "est-elle" only boosts the passages that contain
-it, so natural-language questions keep their keyword matches.
+it, so natural-language questions keep their keyword matches. A number or code also matches inside
+a compound, so a question about 2026 reaches minutes dated `18.05.2026`, and a qualified name such
+as `push_subscription.fcm_token` also matches a passage that holds each of its dotted parts, as a
+schema that declares the table and its column apart does. A dotted abbreviation such as "e.g." is
+not an identifier.
 
 The full-text index covers each passage's structural context, cited header text, and body, plus its
 relative source path and the parts of camelCase, PascalCase, acronym, and letter-digit identifiers.
@@ -161,11 +167,23 @@ and without an embedding model, these rules put the right file first more often 
 raised top-3 hits on three and kept the three others, from 46% to 63% on a French and Java monorepo
 without a model, and refused no correct answer.
 
-Hybrid ranking uses deterministic reciprocal-rank fusion with `k = 60`. Transformers vectors and
-full-text results have equal weights. The `local-hash` vector is a hashed lexical signal without
-inverse document frequency, so it receives a weight of 0.01: BM25 evidence leads, and hashed
-vectors only break ties or append passages that the full-text index did not return. On three code
-and documentation corpora, this raised local-hash nDCG@10 by 1% to 35% compared with equal weights.
+Hybrid ranking uses deterministic reciprocal-rank fusion with `k = 10`: each candidate list adds
+its weight divided by `k` plus the passage's rank in it, counted from zero. Full-text results weigh
+1 and Transformers vectors 0.5, so keyword ranks lead and a vector rank decides when the two lists
+clearly disagree. The `local-hash` vector is a hashed lexical signal without inverse document
+frequency, so it receives a weight of 0.01: BM25 evidence leads, and hashed vectors only break ties
+or append passages that the full-text index did not return. On three code and documentation
+corpora, this raised local-hash nDCG@10 by 1% to 35% compared with equal weights.
+
+The customary `k = 60` flattens ranks: a list's first passage scores only 1.17 times its eleventh,
+against twice at `k = 10`. Measured with `rgr evaluate` on golden sets from three corpora (this
+repository's 159 questions, 100 on French office documents, and 115 in English and French on a
+product codebase), `k = 10` raised local-hash MRR@10 on all three, from 0.52 to 0.59 on this
+repository, and changed no refusal. With `multilingual-e5-small` or `mxbai-embed-xsmall-v1`, the
+half vector weight and `k = 10` together raised MRR@10 by about 0.10 on three of the four indexes
+and lowered it by 0.015 on the French documents with e5. On average the right file reached the top
+3 for 74% of questions instead of 67%, and the top 10 for 0.9 points fewer.
+
 Stable source and chunk keys break score ties before ranks are assigned. The active provider,
 profile, document cap, and ranking parameters form a policy fingerprint stored in quality reports
 and exposed by score explanations.

@@ -1,5 +1,7 @@
 # Agentic RAG with your chat or developer agent
 
+> On the web: [ragmir.com/docs/agent-integration](https://ragmir.com/docs/agent-integration/)
+
 Ragmir is the retrieval layer for agentic RAG: it turns selected project files into searchable,
 cited evidence. Your agent decides what to search, expands the useful passages, checks whether
 more evidence is needed, then reasons, answers, or acts with its chosen model. Ragmir provides the
@@ -116,9 +118,9 @@ bundled `ragmir-index` skill, and Gemini CLI and Qwen Code follow `GEMINI.md`; o
 yourself from the project root:
 
 ```bash
-npx --yes @jcode.labs/ragmir@6.20.0 init
-npx --yes @jcode.labs/ragmir@6.20.0 sources add "docs/**/*.md" "specs/**/*.pdf" "src/**/*.ts"
-npx --yes @jcode.labs/ragmir@6.20.0 ingest
+npx --yes @jcode.labs/ragmir@6.21.0 init
+npx --yes @jcode.labs/ragmir@6.21.0 sources add "docs/**/*.md" "specs/**/*.pdf" "src/**/*.ts"
+npx --yes @jcode.labs/ragmir@6.21.0 ingest
 ```
 
 The Claude Code server receives the open project as `CLAUDE_PROJECT_DIR`; Codex, Gemini CLI, and

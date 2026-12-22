@@ -18,6 +18,8 @@ import {
 } from "./query.js"
 import { openRowsTable } from "./store.js"
 import { type EmbeddingServer, startEmbeddingServer } from "./test-support/embedding-server.js"
+import { createPdf } from "./test-support/pdf.js"
+import { indexedProject } from "./test-support/project.js"
 import { integrationTimeout } from "./test-support/timeouts.js"
 
 const tempDirs: string[] = []
@@ -124,12 +126,9 @@ describe("search", { timeout: integrationTimeout(20_000) }, () => {
   })
 
   it("should release generation leases after search and citation expansion", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "ragmir-query-generation-lease-"))
-    tempDirs.push(root)
-    await initProject(root)
-    await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
-    await writeFile(path.join(root, ".ragmir", "raw", "policy.md"), "Policy evidence.\n")
-    await ingest({ cwd: root })
+    const root = await indexedProject(tempDirs, "ragmir-query-generation-lease-", {
+      "policy.md": "Policy evidence.\n",
+    })
 
     const [result] = await search("policy evidence", { cwd: root })
     expect(result).toBeDefined()
@@ -144,12 +143,9 @@ describe("search", { timeout: integrationTimeout(20_000) }, () => {
   })
 
   it("should reject invalid numeric options at the library boundary", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "ragmir-query-options-"))
-    tempDirs.push(root)
-    await initProject(root)
-    await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
-    await writeFile(path.join(root, ".ragmir", "raw", "policy.md"), "Policy evidence.\n")
-    await ingest({ cwd: root })
+    const root = await indexedProject(tempDirs, "ragmir-query-options-", {
+      "policy.md": "Policy evidence.\n",
+    })
 
     for (const topK of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
       await expect(search("policy", { cwd: root, topK })).rejects.toMatchObject({
@@ -918,12 +914,9 @@ describe("search", { timeout: integrationTimeout(20_000) }, () => {
   )
 
   it("should explain complete lexical fallback activation and coverage", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "ragmir-query-fallback-explain-"))
-    tempDirs.push(root)
-    await initProject(root)
-    await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
-    await writeFile(path.join(root, ".ragmir", "raw", "policy.md"), "Fallback policy evidence.\n")
-    await ingest({ cwd: root })
+    const root = await indexedProject(tempDirs, "ragmir-query-fallback-explain-", {
+      "policy.md": "Fallback policy evidence.\n",
+    })
     const table = await openRowsTable(await loadConfig(root))
     await table?.dropIndex("searchText_idx")
 
@@ -1152,12 +1145,9 @@ describe("search", { timeout: integrationTimeout(20_000) }, () => {
   })
 
   it("blocks search when the active index policy differs", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "ragmir-query-policy-"))
-    tempDirs.push(root)
-    await initProject(root)
-    await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
-    await writeFile(path.join(root, ".ragmir", "raw", "policy.md"), "Policy evidence.\n")
-    await ingest({ cwd: root })
+    const root = await indexedProject(tempDirs, "ragmir-query-policy-", {
+      "policy.md": "Policy evidence.\n",
+    })
     await writeFile(
       path.join(root, ".ragmir", "config.json"),
       JSON.stringify({ chunkSize: 900, chunkOverlap: 100 }),
@@ -1170,12 +1160,9 @@ describe("search", { timeout: integrationTimeout(20_000) }, () => {
   })
 
   it("abstains when local-hash retrieval has no lexical evidence", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "ragmir-query-abstain-"))
-    tempDirs.push(root)
-    await initProject(root)
-    await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
-    await writeFile(path.join(root, ".ragmir", "raw", "policy.md"), "Retention policy evidence.\n")
-    await ingest({ cwd: root })
+    const root = await indexedProject(tempDirs, "ragmir-query-abstain-", {
+      "policy.md": "Retention policy evidence.\n",
+    })
 
     await expect(search("quantum banana volcano", { cwd: root })).resolves.toEqual([])
     await expect(search("x", { cwd: root })).resolves.toEqual([])
@@ -1441,17 +1428,5 @@ function createSearchPdf(): string {
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`,
   ]
-  let pdf = "%PDF-1.4\n"
-  const offsets = [0]
-  for (const [index, object] of objects.entries()) {
-    offsets.push(Buffer.byteLength(pdf))
-    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`
-  }
-  const xrefOffset = Buffer.byteLength(pdf)
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
-  pdf += offsets
-    .slice(1)
-    .map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`)
-    .join("")
-  return `${pdf}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
+  return createPdf(objects)
 }

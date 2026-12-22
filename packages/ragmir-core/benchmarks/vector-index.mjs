@@ -4,6 +4,7 @@ import path from "node:path"
 import { performance } from "node:perf_hooks"
 import * as lancedb from "@lancedb/lancedb"
 import { directorySize, environmentMetadata, measureSeries } from "./lib/metrics.mjs"
+import { normalizedVector, recallAt10, vectorFor } from "./lib/vectors.mjs"
 
 const PRESETS = { XS: 1_683, S: 10_000, M: 100_000, L: 1_000_000 }
 const options = parseArguments(process.argv.slice(2))
@@ -300,7 +301,7 @@ async function measureStrategy(table, queries, input, configure) {
 }
 
 async function measureScalarLookup(table, input, indexed) {
-  const measurement = await measureSeries({
+  return measureSeries({
     warmups: input.warmups,
     samples: input.samples,
     repetitions: input.repetitions,
@@ -318,7 +319,6 @@ async function measureScalarLookup(table, input, indexed) {
       }
     },
   })
-  return measurement
 }
 
 async function indexSnapshot(table, name) {
@@ -334,40 +334,10 @@ async function indexSnapshot(table, name) {
     : null
 }
 
-function recallAt10(expected, actual) {
-  let hits = 0
-  let total = 0
-  for (let index = 0; index < expected.length; index += 1) {
-    const expectedRows = expected[index] ?? []
-    const actualRows = new Set(actual[index] ?? [])
-    hits += expectedRows.filter((id) => actualRows.has(id)).length
-    total += expectedRows.length
-  }
-  return total === 0 ? 0 : hits / total
-}
-
 function createCentroids(dimension) {
   return Array.from({ length: 1_024 }, (_, cluster) =>
     normalizedVector(dimension, cluster + 1, 0),
   )
-}
-
-function vectorFor(row, dimension, centroids) {
-  const centroid = centroids[row % centroids.length]
-  const noise = normalizedVector(dimension, row + 1, 1)
-  return centroid.map((value, index) => value + (noise[index] ?? 0) * 0.025)
-}
-
-function normalizedVector(dimension, seed, stream) {
-  let state = (seed * 2_654_435_761 + stream * 1_013_904_223) >>> 0
-  const vector = Array.from({ length: dimension }, () => {
-    state ^= state << 13
-    state ^= state >>> 17
-    state ^= state << 5
-    return ((state >>> 0) / 0xffffffff) * 2 - 1
-  })
-  const norm = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0)) || 1
-  return vector.map((value) => value / norm)
 }
 
 function preferredSubVectors(dimension) {

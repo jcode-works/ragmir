@@ -5,6 +5,7 @@ import { strToU8, zipSync } from "fflate"
 import { DEFAULT_CONFIG } from "../../dist/defaults.js"
 import { initProject } from "../../dist/index.js"
 import { sha256, stableJson } from "./metrics.mjs"
+import { createPdf } from "./pdf.mjs"
 
 export const CORPUS_PRESETS = {
   XS: 1_500,
@@ -522,23 +523,6 @@ function createTextPdf(text) {
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`,
   ])
-}
-
-function createPdf(objects) {
-  let pdf = "%PDF-1.4\n"
-  const offsets = [0]
-  for (const [index, object] of objects.entries()) {
-    offsets.push(Buffer.byteLength(pdf))
-    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`
-  }
-  const xrefOffset = Buffer.byteLength(pdf)
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
-  pdf += offsets
-    .slice(1)
-    .map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`)
-    .join("")
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
-  return pdf
 }
 
 function escapeXml(value) {

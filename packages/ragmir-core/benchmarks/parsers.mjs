@@ -1,16 +1,18 @@
 import { execFile } from "node:child_process"
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 import { strToU8, zipSync } from "fflate"
 import { environmentMetadata } from "./lib/metrics.mjs"
+import { parseStrictArguments } from "./lib/arguments.mjs"
+import { writeReport } from "./lib/report.mjs"
 
 const execFileAsync = promisify(execFile)
 const here = path.dirname(fileURLToPath(import.meta.url))
 const invocationRoot = process.env.INIT_CWD ?? process.cwd()
-const options = parseArguments(process.argv.slice(2))
+const options = parseStrictArguments(process.argv.slice(2), ["stress", "keep"])
 const stress = options.stress === true
 const profile = stress ? "stress" : "smoke"
 const paddingBytes = integerOption(options.paddingBytes, stress ? 48_000_000 : 2_000_000, "paddingBytes")
@@ -61,12 +63,7 @@ try {
     cases,
     passed: cases.every((entry) => entry.passed),
   }
-  await mkdir(path.dirname(resultPath), { recursive: true })
-  await writeFile(resultPath, `${JSON.stringify(report, null, 2)}\n`, "utf8")
-  process.stdout.write(`${JSON.stringify({ resultPath, ...report }, null, 2)}\n`)
-  if (!report.passed) {
-    process.exitCode = 1
-  }
+  await writeReport(resultPath, report)
 } finally {
   if (options.keep === true) {
     process.stderr.write(`Parser fixtures preserved at ${root}\n`)
@@ -319,30 +316,6 @@ function escapeXml(value) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 }
 
-function parseArguments(values) {
-  const parsed = {}
-  for (let index = 0; index < values.length; index += 1) {
-    const value = values[index]
-    if (value === "--") {
-      continue
-    }
-    if (value === "--stress" || value === "--keep") {
-      parsed[value.slice(2)] = true
-      continue
-    }
-    if (!value?.startsWith("--")) {
-      throw new Error(`Unknown argument ${JSON.stringify(value)}.`)
-    }
-    const next = values[index + 1]
-    if (!next || next.startsWith("--")) {
-      throw new Error(`${value} requires a value.`)
-    }
-    parsed[toCamelCase(value.slice(2))] = next
-    index += 1
-  }
-  return parsed
-}
-
 function integerOption(value, fallback, name) {
   const selected = value === undefined ? fallback : Number(value)
   if (!Number.isSafeInteger(selected) || selected <= 0) {
@@ -351,6 +324,3 @@ function integerOption(value, fallback, name) {
   return selected
 }
 
-function toCamelCase(value) {
-  return value.replace(/-([a-z])/gu, (_match, letter) => letter.toUpperCase())
-}

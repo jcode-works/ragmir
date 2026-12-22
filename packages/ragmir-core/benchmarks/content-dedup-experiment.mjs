@@ -4,9 +4,10 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import * as lancedb from "@lancedb/lancedb"
 import { directorySize, environmentMetadata, measureSeries, sha256 } from "./lib/metrics.mjs"
+import { parseStrictArguments } from "./lib/arguments.mjs"
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-const options = parseArguments(process.argv.slice(2))
+const options = parseStrictArguments(process.argv.slice(2), ["quick"])
 const quick = options.quick === true
 const canonicalRows = positiveInteger(
   options.canonicalRows ?? (quick ? "1000" : "20000"),
@@ -381,25 +382,3 @@ function positiveInteger(value, name) {
   return parsed
 }
 
-function parseArguments(values) {
-  const parsed = {}
-  for (let index = 0; index < values.length; index += 1) {
-    const value = values[index]
-    if (value === "--") continue
-    if (value === "--quick") {
-      parsed.quick = true
-      continue
-    }
-    if (value?.startsWith("--") && values[index + 1] && !values[index + 1].startsWith("--")) {
-      parsed[toCamelCase(value.slice(2))] = values[index + 1]
-      index += 1
-      continue
-    }
-    throw new Error(`Unknown argument: ${value}`)
-  }
-  return parsed
-}
-
-function toCamelCase(value) {
-  return value.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase())
-}

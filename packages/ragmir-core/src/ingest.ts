@@ -397,9 +397,7 @@ async function ingestUnlocked(
     const maintenance = metrics
       ? await metrics.measureAsync("maintenance", maintain)
       : await maintain()
-    if (manifest.chunkCount > 0 && !maintenance.adaptiveIndices) {
-      throw new Error("Cannot activate an index without adaptive vector index diagnostics.")
-    }
+    assertAdaptiveIndexDiagnostics(manifest.chunkCount, maintenance)
     if (maintenance.adaptiveIndices) {
       manifest = { ...manifest, vectorIndex: maintenance.adaptiveIndices.vectorIndex }
     }
@@ -1067,7 +1065,17 @@ interface StreamedRowBatch {
   get(index: number): unknown
 }
 
-async function* streamQueryRows(query: AsyncIterable<StreamedRowBatch>): AsyncGenerator<unknown> {
+/** A non-empty index is activated only with the diagnostics of its adaptive indices. */
+function assertAdaptiveIndexDiagnostics(
+  chunkCount: number,
+  maintenance: { readonly adaptiveIndices?: unknown },
+): void {
+  if (chunkCount > 0 && !maintenance.adaptiveIndices) {
+    throw new Error("Cannot activate an index without adaptive vector index diagnostics.")
+  }
+}
+
+async function* streamQueryRows(query: AsyncIterable<StreamedRowBatch>): AsyncGenerator {
   for await (const batch of query) {
     for (let index = 0; index < batch.numRows; index += 1) {
       yield batch.get(index)

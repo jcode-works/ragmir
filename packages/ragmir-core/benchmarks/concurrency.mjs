@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 import { createRagmirClient, initProject } from "../dist/index.js"
 import { DEFAULT_CONFIG } from "../dist/defaults.js"
+import { writeReport } from "./lib/report.mjs"
 
 const execFileAsync = promisify(execFile)
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -71,12 +72,7 @@ try {
     gates,
     passed: Object.values(gates).every(Boolean),
   }
-  await mkdir(path.dirname(resultPath), { recursive: true })
-  await writeFile(resultPath, `${JSON.stringify(report, null, 2)}\n`)
-  process.stdout.write(`${JSON.stringify({ resultPath, ...report }, null, 2)}\n`)
-  if (!report.passed) {
-    process.exitCode = 1
-  }
+  await writeReport(resultPath, report)
 } finally {
   await rm(root, { recursive: true, force: true })
 }

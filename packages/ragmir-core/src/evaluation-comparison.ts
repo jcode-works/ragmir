@@ -74,7 +74,7 @@ const GROUP_METRICS: ReadonlyArray<keyof EvaluationGroupResult> = [
 export function answerRatesAt(
   cases: ReadonlyArray<Pick<EvaluationCaseResult, "answerable" | "bestRank">>,
 ): Record<1 | 3 | 5 | 10, number> {
-  const answerable = cases.filter((result) => result.answerable !== false)
+  const answerable = cases.filter((result) => result.answerable)
   const rateAt = (depth: number): number =>
     answerable.length === 0
       ? 0

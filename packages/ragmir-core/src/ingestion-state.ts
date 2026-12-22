@@ -817,10 +817,7 @@ function ingestionFileSnapshotFilename(runId: string): string {
   return `${INGESTION_FILES_PREFIX}${runId}${INGESTION_FILES_SUFFIX}`
 }
 
-function* ingestionJournalRecords(
-  state: IngestionRunState,
-  runtime: IngestionRuntime,
-): Generator<unknown> {
+function* ingestionJournalRecords(state: IngestionRunState, runtime: IngestionRuntime): Generator {
   if (runtime.headerDirty) {
     yield {
       version: INGESTION_JOURNAL_VERSION,

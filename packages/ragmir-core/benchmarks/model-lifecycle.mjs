@@ -1,9 +1,9 @@
 import { execFile } from "node:child_process"
-import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 import { environmentMetadata } from "./lib/metrics.mjs"
+import { writeReport } from "./lib/report.mjs"
 
 const execFileAsync = promisify(execFile)
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -40,12 +40,7 @@ const report = {
   gates,
   passed: Object.values(gates).every(Boolean),
 }
-await mkdir(path.dirname(resultPath), { recursive: true })
-await writeFile(resultPath, `${JSON.stringify(report, null, 2)}\n`)
-process.stdout.write(`${JSON.stringify({ resultPath, ...report }, null, 2)}\n`)
-if (!report.passed) {
-  process.exitCode = 1
-}
+await writeReport(resultPath, report)
 
 async function lifecycleVariant(variant) {
   const { stdout } = await execFileAsync(

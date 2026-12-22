@@ -14,6 +14,17 @@ import { testConfig } from "./test-support/config.js"
 
 const tempDirs: string[] = []
 
+/** The front app of the monorepo fixtures: a README, public docs, and a private page. */
+async function writeFrontApp(root: string): Promise<void> {
+  await writeFile(path.join(root, "apps", "front", "README.md"), "front readme\n", "utf8")
+  await writeFile(path.join(root, "apps", "front", "docs", "feature.md"), "front docs\n", "utf8")
+  await writeFile(
+    path.join(root, "apps", "front", "docs", "private", "secret.md"),
+    "private docs\n",
+    "utf8",
+  )
+}
+
 afterEach(async () => {
   for (const dir of tempDirs.splice(0)) {
     await rm(dir, { recursive: true, force: true })
@@ -296,13 +307,7 @@ describe("listSourceFiles", () => {
       ["apps/*/README.md", "apps/*/docs/**/*.md", "!apps/*/docs/private/**", ""].join("\n"),
       "utf8",
     )
-    await writeFile(path.join(root, "apps", "front", "README.md"), "front readme\n", "utf8")
-    await writeFile(path.join(root, "apps", "front", "docs", "feature.md"), "front docs\n", "utf8")
-    await writeFile(
-      path.join(root, "apps", "front", "docs", "private", "secret.md"),
-      "private docs\n",
-      "utf8",
-    )
+    await writeFrontApp(root)
     await writeFile(path.join(root, "apps", "back", "README.md"), "back readme\n", "utf8")
     await writeFile(path.join(root, "apps", "back", "docs", "api.md"), "back docs\n", "utf8")
 
@@ -329,13 +334,7 @@ describe("listSourceFiles", () => {
     await mkdir(path.join(root, ".ragmir", "raw"), { recursive: true })
     await mkdir(path.join(root, "apps", "front", "docs", "private"), { recursive: true })
     await mkdir(path.join(root, "apps", "back", "docs"), { recursive: true })
-    await writeFile(path.join(root, "apps", "front", "README.md"), "front readme\n", "utf8")
-    await writeFile(path.join(root, "apps", "front", "docs", "feature.md"), "front docs\n", "utf8")
-    await writeFile(
-      path.join(root, "apps", "front", "docs", "private", "secret.md"),
-      "private docs\n",
-      "utf8",
-    )
+    await writeFrontApp(root)
     await writeFile(path.join(root, "apps", "back", "docs", "api.md"), "back docs\n", "utf8")
 
     const files = await listSourceFiles(

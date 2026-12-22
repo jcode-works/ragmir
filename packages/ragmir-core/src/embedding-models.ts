@@ -53,7 +53,7 @@ export const EMBEDDING_MODELS: readonly EmbeddingModelProfile[] = [
     dtype: "q8",
     pooling: "cls",
     downloadMegabytes: 124,
-    memoryBytes: 1 * GIB,
+    memoryBytes: GIB,
     calibrated: true,
     summary:
       "IBM Granite R2: multilingual, 32k-token context, ahead of e5-small on public retrieval and code benchmarks for a quarter of the download.",

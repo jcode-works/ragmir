@@ -29,14 +29,23 @@ const child = spawn(
   {
     cwd: workDir,
     // RAGMIR_AGENT_PLUGIN makes status and doctor suggest the pinned npx commands this plugin uses.
-    env: { ...process.env, RAGMIR_PROJECT_ROOT: projectRoot, RAGMIR_AGENT_PLUGIN: "1" },
+    // npx installs the release on first use: Ragmir never uses the CUDA provider that ONNX Runtime,
+    // a dependency of LanceDB, would download on Linux x64.
+    env: {
+      ONNXRUNTIME_NODE_INSTALL: "skip",
+      ...process.env,
+      RAGMIR_PROJECT_ROOT: projectRoot,
+      RAGMIR_AGENT_PLUGIN: "1",
+    },
     stdio: "inherit",
     // Windows only starts .cmd launchers through a shell; every argument above is a constant.
     shell: isWindows,
   },
 )
 
-for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+/** @type {NodeJS.Signals[]} */
+const forwardedSignals = ["SIGINT", "SIGTERM", "SIGHUP"]
+for (const signal of forwardedSignals) {
   process.on(signal, () => {
     child.kill(signal)
   })

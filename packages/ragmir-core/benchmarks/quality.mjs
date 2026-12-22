@@ -4,6 +4,7 @@ import path from "node:path"
 import { createRagmirClient, evaluateGoldenQueries } from "../dist/index.js"
 import { CORPUS_PRESETS, generateCorpus } from "./lib/corpus.mjs"
 import { environmentMetadata, sha256, stableJson } from "./lib/metrics.mjs"
+import { parseArguments } from "./lib/arguments.mjs"
 
 const QUALITY_WORKLOAD_VERSION = 3
 
@@ -363,21 +364,3 @@ function reproducibleQuality(result) {
   }
 }
 
-function parseArguments(values) {
-  const parsed = {}
-  for (let index = 0; index < values.length; index += 1) {
-    const value = values[index]
-    if (!value?.startsWith("--")) {
-      continue
-    }
-    const key = value.slice(2).replace(/-([a-z])/gu, (_match, letter) => letter.toUpperCase())
-    const next = values[index + 1]
-    if (next === undefined || next.startsWith("--")) {
-      parsed[key] = true
-    } else {
-      parsed[key] = next
-      index += 1
-    }
-  }
-  return parsed
-}

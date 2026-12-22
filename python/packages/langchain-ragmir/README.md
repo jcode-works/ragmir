@@ -59,5 +59,6 @@ to read on, and answers a citation the index no longer holds with the nearest pa
 with a close name. Retrievers and tools over the same project share one Ragmir server; pass
 `client=ragmir.Ragmir(...)` to manage it yourself.
 
-Read the [Python guide](https://github.com/jcode-works/ragmir/blob/main/docs/python.md).
+Read the [Python guide](https://ragmir.com/docs/python/) and the
+[LangChain integration page](https://ragmir.com/integrations/langchain/).
 Open source under AGPL-3.0-only, with a commercial license available from JCode Works.

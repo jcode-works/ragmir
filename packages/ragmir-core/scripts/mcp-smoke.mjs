@@ -34,6 +34,19 @@ transport.stderr?.on("data", (chunk) => {
 })
 
 try {
+  await runSmoke()
+} catch (error) {
+  if (serverStderr.length > 0) {
+    console.error(serverStderr)
+  }
+  throw error
+} finally {
+  await client.close()
+  await rm(tempRoot, { recursive: true, force: true })
+}
+
+/** Indexes the demo, then checks every MCP tool, resource, and prompt the server exposes. */
+async function runSmoke() {
   await cp(demoSourceRoot, demoRoot, { recursive: true })
   await rm(path.join(demoRoot, ".ragmir", "storage"), { recursive: true, force: true })
   const ingestReport = runCliJson(["--project-root", demoRoot, "ingest", "--json"])
@@ -289,14 +302,6 @@ try {
       2,
     ),
   )
-} catch (error) {
-  if (serverStderr.length > 0) {
-    console.error(serverStderr)
-  }
-  throw error
-} finally {
-  await client.close()
-  await rm(tempRoot, { recursive: true, force: true })
 }
 
 function runCliJson(args) {

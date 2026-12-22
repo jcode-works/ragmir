@@ -34,7 +34,7 @@ describe("operationSignal", () => {
     const controller = new AbortController()
     controller.abort(new DOMException("The operation timed out", "TimeoutError"))
 
-    expect(() => throwIfAborted(controller.signal)).toThrowError(
+    expect(() => throwIfAborted(controller.signal)).toThrow(
       expect.objectContaining({ code: "TIMEOUT", retryable: true }),
     )
   })
@@ -43,7 +43,7 @@ describe("operationSignal", () => {
     const controller = new AbortController()
     controller.abort(new Error("cancelled"))
 
-    expect(() => throwIfAborted(controller.signal)).toThrowError(
+    expect(() => throwIfAborted(controller.signal)).toThrow(
       expect.objectContaining({ code: "ABORTED", retryable: true }),
     )
   })

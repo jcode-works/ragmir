@@ -17,6 +17,8 @@ const DEFAULT_HEARTBEAT_INTERVAL_MS = 1_000
 const INCOMPLETE_LOCK_STALE_MS = 30_000
 
 const writeQueues = new Map<string, Promise<void>>()
+/** The settled promise an empty write queue starts from. */
+const IDLE_QUEUE: Promise<void> = Promise.resolve()
 const activeLeaseReleases = new Set<() => Promise<void>>()
 const signalHandlers = new Map<NodeJS.Signals, () => void>()
 
@@ -49,7 +51,7 @@ export async function withIndexWriteLock<T>(
   const lockOptions = normalizedLockOptions(options)
   const deadline = Date.now() + lockOptions.waitTimeoutMs
   const key = path.resolve(storageDir)
-  const previous = writeQueues.get(key) ?? Promise.resolve()
+  const previous = writeQueues.get(key) ?? IDLE_QUEUE
   let releaseQueue: (() => void) | undefined
   const current = new Promise<void>((resolve) => {
     releaseQueue = resolve
@@ -287,10 +289,8 @@ function ownerProcessIsAlive(owner: IndexWriteLockOwner): boolean {
     process.kill(owner.pid, 0)
     return true
   } catch (error) {
-    if (isNodeError(error) && error.code === "ESRCH") {
-      return false
-    }
-    return true
+    // ESRCH: no such process. Any other error (EPERM) means the process exists.
+    return !(isNodeError(error) && error.code === "ESRCH")
   }
 }
 

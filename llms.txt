@@ -50,7 +50,9 @@ the documents: a laptop for the first demo, then a VPS, an on-premise server, or
 ## Core facts
 
 - Install `@jcode.labs/ragmir`; use the `rgr` executable. Node.js 22.12 or later is required.
-  Linux, macOS, and Windows are tested on every release.
+  Linux, macOS, and Windows are tested on every release. When pnpm 11 or later stops with
+  `ERR_PNPM_IGNORED_BUILDS`, run `pnpm approve-builds '!onnxruntime-node' '!protobufjs'`, then
+  `pnpm install`: Ragmir needs neither install script.
 - Set up with `rgr setup --no-ingest`, add selected source directories with `rgr sources add`,
   then run `rgr ingest` and `rgr search "query" --compact`.
 - Default local-hash retrieval needs no model, API key, or network. It ranks BM25 keyword evidence

@@ -6,10 +6,12 @@ import { fileURLToPath } from "node:url"
 import * as lancedb from "@lancedb/lancedb"
 import { Float16, Float32 } from "apache-arrow"
 import { directorySize, environmentMetadata, measureSeries } from "./lib/metrics.mjs"
+import { parseStrictArguments } from "./lib/arguments.mjs"
+import { normalizedVector, recallAt10, vectorFor } from "./lib/vectors.mjs"
 
 const presets = { XS: 1_683, M: 100_000, L: 1_000_000 }
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-const options = parseArguments(process.argv.slice(2))
+const options = parseStrictArguments(process.argv.slice(2), ["quick"])
 const sizes = String(options.sizes ?? "M,L")
   .split(",")
   .map((value) => value.trim().toUpperCase())
@@ -410,18 +412,6 @@ function ivfQueryProfiles(size, partitions) {
   ]
 }
 
-function recallAt10(expected, actual) {
-  let hits = 0
-  let total = 0
-  for (let index = 0; index < expected.length; index += 1) {
-    const expectedRows = expected[index] ?? []
-    const actualRows = new Set(actual[index] ?? [])
-    hits += expectedRows.filter((id) => actualRows.has(id)).length
-    total += expectedRows.length
-  }
-  return total === 0 ? 0 : hits / total
-}
-
 function createCentroids(dimension) {
   return Array.from({ length: 1_024 }, (_value, cluster) =>
     normalizedVector(dimension, cluster + 1, 0),
@@ -433,24 +423,6 @@ function validateGeneratedVectors(input, centroids) {
     if (!vectorFor(row, input.dimension, centroids).every(Number.isFinite)) return false
   }
   return true
-}
-
-function vectorFor(row, dimension, centroids) {
-  const centroid = centroids[row % centroids.length]
-  const noise = normalizedVector(dimension, row + 1, 1)
-  return centroid.map((value, index) => value + (noise[index] ?? 0) * 0.025)
-}
-
-function normalizedVector(dimension, seed, stream) {
-  let state = (seed * 2_654_435_761 + stream * 1_013_904_223) >>> 0
-  const vector = Array.from({ length: dimension }, () => {
-    state ^= state << 13
-    state ^= state >>> 17
-    state ^= state << 5
-    return ((state >>> 0) / 0xffffffff) * 2 - 1
-  })
-  const norm = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0)) || 1
-  return vector.map((value) => value / norm)
 }
 
 function preferredSubVectors(dimension) {
@@ -469,25 +441,3 @@ function errorDetail(error) {
   return error instanceof Error ? error.message : String(error)
 }
 
-function parseArguments(values) {
-  const parsed = {}
-  for (let index = 0; index < values.length; index += 1) {
-    const value = values[index]
-    if (value === "--") continue
-    if (value === "--quick") {
-      parsed.quick = true
-      continue
-    }
-    if (value?.startsWith("--") && values[index + 1] && !values[index + 1].startsWith("--")) {
-      parsed[toCamelCase(value.slice(2))] = values[index + 1]
-      index += 1
-      continue
-    }
-    throw new Error(`Unknown argument: ${value}`)
-  }
-  return parsed
-}
-
-function toCamelCase(value) {
-  return value.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase())
-}

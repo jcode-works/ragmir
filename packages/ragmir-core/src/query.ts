@@ -323,7 +323,7 @@ async function searchWithinGeneration(
   let embeddingQueueMs = 0
   const semantic = config.embeddingProvider !== "local-hash"
   // Indexes built before folded keyword text cannot answer exact word frequencies reliably.
-  const termFrequenciesPromise =
+  const termFrequenciesPromise: Promise<QueryTermStatistics | null> =
     snapshot.manifest && lexicalPolicyCurrent(snapshot.manifest)
       ? queryTermFrequencies(table, queryTokens, snapshot).catch(() => null)
       : Promise.resolve(null)
@@ -349,7 +349,7 @@ async function searchWithinGeneration(
     limit: vectorCandidateLimit(candidateDemand, config.retrievalProfile),
     pathPredicate: retrievalPredicate,
   }
-  const lexicalCandidatesPromise =
+  const lexicalCandidatesPromise: Promise<LexicalCandidateSet> =
     retriever === "vector"
       ? Promise.resolve(emptyLexicalCandidateSet())
       : lexicalCandidateRows(table, sanitized.query, lexicalOptions)
@@ -378,7 +378,7 @@ async function searchWithinGeneration(
           const seen = new Set(rows.map(rowKey))
           return { vector, rows: [...rows, ...more.filter((row) => !seen.has(rowKey(row)))] }
         })
-  const formulationListsPromise =
+  const formulationListsPromise: Promise<Array<FormulationList<SearchRow>>> =
     retriever === "vector"
       ? Promise.resolve([])
       : formulationCandidateLists(table, formulations, lexicalOptions)

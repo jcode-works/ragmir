@@ -6,6 +6,10 @@ Ragmir runs wherever Node.js 22.12 runs: a VPS, an on-premise server, a customer
 internet access, a CI runner, or a container. It is a library and a CLI, not a hosted service: it
 opens no port, needs no account, and the default `local-hash` provider makes no network call. Your
 service decides who may search and where the returned passages go.
+[Self-hosted RAG](https://ragmir.com/self-hosted-rag/) and
+[air-gapped RAG](https://ragmir.com/air-gapped-rag/) walk through both setups, and
+[RAG for forward deployed engineers](https://ragmir.com/use-cases/forward-deployed-engineers/)
+through a handoff on a customer's network.
 
 ## What runs where
 
@@ -19,7 +23,7 @@ service decides who may search and where the returned passages go.
 ## A container layout
 
 To run Ragmir without building anything, the official image `ghcr.io/jcode-works/ragmir` runs the
-same CLI and MCP server on `node:22-bookworm-slim` for `linux/amd64` and `linux/arm64`, and
+same CLI and MCP server on `node:26-trixie-slim` for `linux/amd64` and `linux/arm64`, and
 `ghcr.io/jcode-works/ragmir:full` adds the semantic model runtime and local OCR: mount the project
 at `/workspace`, for example
 `docker run --rm -v "$PWD:/workspace" --user "$(id -u):$(id -g)" ghcr.io/jcode-works/ragmir ingest`.
@@ -27,9 +31,10 @@ at `/workspace`, for example
 image, as below, to bake in a configuration and pin dependencies with a lockfile.
 
 The layout below was checked in `node:22-bookworm-slim` and `node:22-alpine` containers, as a
-non-root user, with a read-only root filesystem and no network access. Install and index size depend
-on your corpus; with the default `local-hash` provider, `node_modules` took about 200 MB on Debian
-and 175 MB on Alpine.
+non-root user, with a read-only root filesystem and no network access. Index size depends on your
+corpus. A Linux x64 `node_modules` takes about 810 MB with glibc and 760 MB with musl, of which about
+460 MB are Transformers.js, ONNX Runtime, and Sharp: LanceDB installs them as optional dependencies,
+and the default `local-hash` provider never loads them.
 
 ```text
 /srv/ragmir/
@@ -54,7 +59,8 @@ and 175 MB on Alpine.
 FROM node:22-bookworm-slim
 WORKDIR /srv/ragmir
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+# Ragmir does not use the CUDA provider that ONNX Runtime would download on linux/amd64.
+RUN ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=dev
 COPY ragmir.config.json ./
 RUN mkdir -p /var/lib/ragmir && chown node:node /var/lib/ragmir
 USER node

@@ -1,21 +1,14 @@
 #!/usr/bin/env node
 // PreToolUse hook for Edit and Write. Keeps Claude out of generated output and lockfiles, and
 // points it at the canonical source of the files the repository keeps as exact copies.
-import { readFileSync } from "node:fs"
-import path from "node:path"
 import { CANONICAL_COPIES } from "./copies.mjs"
+import { editedFile } from "./hook-input.mjs"
 
-const input = JSON.parse(readFileSync(0, "utf8"))
-const filePath = input.tool_input?.file_path
-if (typeof filePath !== "string" || filePath.length === 0) {
+const edited = editedFile()
+if (!edited) {
   process.exit(0)
 }
-
-const root = process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd()
-const relative = path.relative(root, path.resolve(root, filePath)).split(path.sep).join("/")
-if (relative.startsWith("../") || path.isAbsolute(relative)) {
-  process.exit(0)
-}
+const { relative } = edited
 
 const generated = [
   [/^packages\/[^/]+\/dist\//u, "build output; change the source and rebuild"],

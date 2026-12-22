@@ -9,8 +9,9 @@ import { citationForCoordinates } from "./citation.js"
 import { ingest } from "./ingest.js"
 import { initProject } from "./init.js"
 import { MAX_EXTERNAL_TEXT_STDIO_BYTES } from "./limits.js"
-import { parseFile } from "./parsing.js"
+import { parseFile, spreadsheetColumnName } from "./parsing.js"
 import { expandCitation, search } from "./query.js"
+import { createPdf } from "./test-support/pdf.js"
 import type { SourceFile } from "./types.js"
 
 const tempDirs: string[] = []
@@ -28,7 +29,7 @@ describe("parseFile", () => {
     const filePath = path.join(root, "page.html")
     await writeFile(
       filePath,
-      '<main><a href="https://example.com/private">Docs &amp; help</a><img src="secret.png" alt="hidden image"><textarea>Review &lt;ready&gt;</textarea><xmp>literal <tag></xmp></main>',
+      '<main><a href="https://example.com/private">Docs &amp; help</a><img src="https://example.com/secret.png" alt="hidden image"><textarea>Review &lt;ready&gt;</textarea><xmp>literal <tag></xmp></main>',
       "utf8",
     )
 
@@ -743,7 +744,9 @@ describe("parseFile", () => {
     await writeFile(
       filePath,
       zipSync({
-        "OPS/chapter.xhtml": strToU8("<html><body><h1>Sovereign report</h1></body></html>"),
+        "OPS/chapter.xhtml": strToU8(
+          '<html lang="en"><body><h1>Sovereign report</h1></body></html>',
+        ),
       }),
     )
 
@@ -765,8 +768,8 @@ describe("parseFile", () => {
         "OPS/book.opf": strToU8(
           '<package><manifest><item id="ten" href="chapter10.xhtml" media-type="application/xhtml+xml"/><item id="two" href="chapter2.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="ten"/><itemref idref="two"/></spine></package>',
         ),
-        "OPS/chapter2.xhtml": strToU8("<html><body>Second in spine</body></html>"),
-        "OPS/chapter10.xhtml": strToU8("<html><body>First in spine</body></html>"),
+        "OPS/chapter2.xhtml": strToU8('<html lang="en"><body>Second in spine</body></html>'),
+        "OPS/chapter10.xhtml": strToU8('<html lang="en"><body>First in spine</body></html>'),
       }),
     )
 
@@ -806,7 +809,7 @@ describe("parseFile", () => {
     const entries = Object.fromEntries(
       Array.from({ length: 520 }, (_entry, index) => [
         `OPS/chapter-${index}.xhtml`,
-        strToU8("<html><body>Too many entries</body></html>"),
+        strToU8('<html lang="en"><body>Too many entries</body></html>'),
       ]),
     )
     await writeFile(filePath, zipSync(entries))
@@ -835,11 +838,27 @@ describe("parseFile", () => {
   })
 })
 
+describe("spreadsheetColumnName", () => {
+  it("should name columns the way spreadsheet applications do", () => {
+    expect([1, 26, 27, 52, 53, 702, 703].map(spreadsheetColumnName)).toEqual([
+      "A",
+      "Z",
+      "AA",
+      "AZ",
+      "BA",
+      "ZZ",
+      "AAA",
+    ])
+  })
+})
+
 function chartXml(title: string, series: string, categories: string[], values: number[]): string {
   const points = (items: Array<string | number>) =>
     items.map((item, index) => `<c:pt idx="${index}"><c:v>${item}</c:v></c:pt>`).join("")
   const axisTitle = (text: string) =>
     `<c:title><c:tx><c:rich><a:p><a:r><a:t>${text}</a:t></a:r></a:p></c:rich></c:tx></c:title>`
+  // The a: prefix declared in the first fragment is used by the fragments joined after it.
+  // noinspection XmlUnusedNamespaceDeclaration
   return [
     '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart>',
     `<c:title><c:tx><c:rich><a:p><a:r><a:t>${title}</a:t></a:r></a:p></c:rich></c:tx></c:title>`,
@@ -937,6 +956,8 @@ function createXlsxPackage(
     ]),
   )
 
+  // The r: prefix declared on <workbook> is used by the sheet entries joined into it.
+  // noinspection XmlUnusedNamespaceDeclaration
   return zipSync({
     "[Content_Types].xml": strToU8(
       [
@@ -983,7 +1004,7 @@ function createXlsxPackage(
 
 function rowToXml(row: Array<string | number>, rowNumber: number): string {
   return row
-    .map((value, index) => cellToXml(value, `${columnName(index + 1)}${rowNumber}`))
+    .map((value, index) => cellToXml(value, `${spreadsheetColumnName(index + 1)}${rowNumber}`))
     .join("")
 }
 
@@ -995,17 +1016,6 @@ function cellToXml(value: string | number, reference: string): string {
     return ""
   }
   return `<c r="${reference}" t="inlineStr"><is><t>${escapeXml(value)}</t></is></c>`
-}
-
-function columnName(column: number): string {
-  let current = column
-  let name = ""
-  while (current > 0) {
-    current -= 1
-    name = String.fromCharCode(65 + (current % 26)) + name
-    current = Math.floor(current / 26)
-  }
-  return name
 }
 
 function escapeXml(value: string): string {
@@ -1098,21 +1108,4 @@ function createMixedPdf(): string {
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`,
   ])
-}
-
-function createPdf(objects: string[]): string {
-  let pdf = "%PDF-1.4\n"
-  const offsets = [0]
-  for (const [index, object] of objects.entries()) {
-    offsets.push(Buffer.byteLength(pdf))
-    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`
-  }
-  const xrefOffset = Buffer.byteLength(pdf)
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
-  pdf += offsets
-    .slice(1)
-    .map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`)
-    .join("")
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
-  return pdf
 }

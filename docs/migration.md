@@ -5,6 +5,40 @@
 This is a breaking surface change. Ragmir now concentrates on local indexing, search, exact
 citations, OCR, and integration with developer agents.
 
+## LanceDB 0.42 and the Node.js 26 toolchain (6.22)
+
+Ragmir now stores its index with LanceDB 0.42 and Apache Arrow 21. Since 0.31, LanceDB lists
+Transformers.js and the OpenAI client as optional dependencies of its own embedding functions, so a
+default install now also carries Transformers.js, ONNX Runtime, and Sharp. On macOS, a fresh
+`npm install` grew from 173 MB to 842 MB on disk, and its download from 101 MB to 346 MB. Ragmir
+never calls those embedding functions, and `local-hash` still never loads Transformers.js, ONNX
+Runtime, or Sharp. To use the `transformers` provider, keep installing `@huggingface/transformers`
+in the project, so the project chooses its version rather than LanceDB.
+
+Two install steps change:
+
+- pnpm 11 and later stop an install with `ERR_PNPM_IGNORED_BUILDS` when a dependency has an
+  install script nobody has reviewed, and `onnxruntime-node` and `protobufjs` now have one. Ragmir
+  needs neither: run `pnpm approve-builds '!onnxruntime-node' '!protobufjs'`, then
+  `pnpm install`. pnpm writes both packages as `false` under `allowBuilds` in
+  `pnpm-workspace.yaml`; commit that file so teammates and CI install the same way.
+- On Linux x64, the `onnxruntime-node` install script downloads its CUDA provider, 236 MB from
+  NuGet, whether or not the machine has a GPU. Ragmir does not use it: set
+  `ONNXRUNTIME_NODE_INSTALL=skip` for the install, for example in CI or a container build. The
+  official images set it and the slim image removes those packages; the agent plugins and the
+  Python client set it when they start Ragmir through `npx`.
+
+LanceDB 0.42 also removes a longer list of English stop words from keyword search by default,
+including `who`, `what`, and `how`. Ragmir now pins the 33 words of the previous default, so keyword
+matching stays the same. The keyword policy moves to version 5: existing indexes stay searchable,
+`rgr doctor` reports `readiness.lexicalIndexCurrent: false`, and the next `rgr ingest` or
+`rgr upgrade` stages a validated rebuild before activating it.
+
+The repository now builds, tests, and releases on Node.js 26 with pnpm 12, and the official images
+run on `node:26-trixie-slim` (Debian 13). An image that extends them installs Debian 13 packages.
+The published package still runs on Node.js 22.12 or later, and every change runs the Core tests on
+Node.js 22 on Linux, macOS, and Windows.
+
 ## Keyword ranks lead hybrid fusion (6.21)
 
 Hybrid search fused its candidate lists by reciprocal rank with `k = 60` and, with a Transformers

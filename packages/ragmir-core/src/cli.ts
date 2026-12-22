@@ -1876,7 +1876,7 @@ function printGatedSettings(settings: readonly GatedSetting[]): void {
 }
 
 function isInteractiveTerminal(): boolean {
-  return process.stdin.isTTY === true && process.stdout.isTTY === true
+  return Boolean(process.stdin.isTTY && process.stdout.isTTY)
 }
 
 async function askYesNo(question: string): Promise<boolean> {

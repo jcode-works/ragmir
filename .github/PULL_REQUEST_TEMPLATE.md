@@ -17,7 +17,7 @@
 ## Commits
 
 - [ ] Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`...)
-- [ ] Branch from `develop` (`feature/*`, `fix/*`, `chore/*`)
+- [ ] Branch from `staging` (`feature/*`, `fix/*`, `chore/*`)
 
 ## Security
 

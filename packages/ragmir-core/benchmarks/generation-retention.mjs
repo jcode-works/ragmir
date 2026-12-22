@@ -1,10 +1,10 @@
 import { mkdtemp, rm } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { DEFAULT_CONFIG } from "../dist/defaults.js"
 import { collectGenerationGarbageUnlocked } from "../dist/generation-retention.js"
 import { generationTableName } from "../dist/ingestion-state.js"
 import { connectStore, writeIndexManifest, writeRowsToTable } from "../dist/store.js"
+import { benchmarkConfig } from "./lib/benchmark-config.mjs"
 
 const GENERATIONS = 10
 const ROWS_PER_GENERATION = 250
@@ -84,22 +84,6 @@ try {
   }
 } finally {
   await rm(projectRoot, { recursive: true, force: true })
-}
-
-function benchmarkConfig(root) {
-  return {
-    ...DEFAULT_CONFIG,
-    projectRoot: root,
-    rawDir: path.join(root, DEFAULT_CONFIG.rawDir),
-    storageDir: path.join(root, DEFAULT_CONFIG.storageDir),
-    sourcesFile: path.join(root, DEFAULT_CONFIG.sourcesFile),
-    embeddingModelPath: path.join(root, DEFAULT_CONFIG.embeddingModelPath),
-    sources: [...DEFAULT_CONFIG.sources],
-    includeExtensions: [...DEFAULT_CONFIG.includeExtensions],
-    pdfOcrCommand: [...DEFAULT_CONFIG.pdfOcrCommand],
-    imageOcrCommand: [...DEFAULT_CONFIG.imageOcrCommand],
-    legacyWordCommand: [...DEFAULT_CONFIG.legacyWordCommand],
-  }
 }
 
 function rowsForGeneration(config, generation) {

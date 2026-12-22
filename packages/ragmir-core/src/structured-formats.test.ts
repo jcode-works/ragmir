@@ -9,7 +9,9 @@ import { ingest } from "./ingest.js"
 import { initProject } from "./init.js"
 import { parseFile } from "./parsing.js"
 import { search } from "./query.js"
-import type { ParsedDocument, SourceFile } from "./types.js"
+import { sectionLabels, sectionText } from "./test-support/sections.js"
+import { sourceFile } from "./test-support/source-file.js"
+import type { ParsedDocument } from "./types.js"
 
 const tempDirs: string[] = []
 
@@ -175,6 +177,7 @@ describe("structured exports", () => {
   })
 
   it("reads draw.io pages, including compressed pages and editable SVG", async () => {
+    // language=XML
     const page = `<mxGraphModel><root>
       <mxCell id="0"/><mxCell id="1" parent="0"/>
       <object id="api" label="&lt;b&gt;Billing API&lt;/b&gt;" owner="payments team"><mxCell vertex="1" parent="1" style="rounded=1"><mxGeometry x="10" y="10" width="80" height="40" as="geometry"/></mxCell></object>
@@ -195,6 +198,8 @@ describe("structured exports", () => {
     expect(parsed.text).not.toContain("rounded=1")
     expect(parsed.text).not.toContain("mxGeometry")
 
+    // draw.io keeps the editable diagram in a content attribute of the exported SVG.
+    // noinspection HtmlUnknownAttribute
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" content="${escapeXml(drawio)}"><g/></svg>`
     const fromSvg = await parseFixture("architecture.drawio.svg", svg)
     expect(sectionLabels(fromSvg)).toEqual(["Page Overview", "Page Archive"])
@@ -496,31 +501,6 @@ async function parseFixture(name: string, content: string | Buffer): Promise<Par
   const filePath = path.join(root, name)
   await writeFile(filePath, content)
   return parseFile(sourceFile(root, filePath))
-}
-
-function sourceFile(root: string, absolutePath: string): SourceFile {
-  return {
-    absolutePath,
-    relativePath: path.relative(root, absolutePath),
-    source: path.basename(absolutePath),
-    extension: path.extname(absolutePath).toLowerCase(),
-    bytes: 0,
-    mtimeMs: 0,
-    checksum: "test",
-  }
-}
-
-function sectionLabels(parsed: ParsedDocument): string[] {
-  return (parsed.regions ?? []).map((region) => region.location.label ?? "")
-}
-
-function sectionText(parsed: ParsedDocument, label: string): string {
-  const region = parsed.regions?.find((entry) => entry.location.label === label)
-  if (!region) {
-    throw new Error(`Missing section ${label}: ${sectionLabels(parsed).join(", ")}`)
-  }
-  expect(region.location.kind).toBe("section")
-  return parsed.text.slice(region.charStart, region.charEnd)
 }
 
 function escapeXml(value: string): string {

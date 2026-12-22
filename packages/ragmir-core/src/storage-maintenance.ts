@@ -2,14 +2,13 @@ import { randomUUID } from "node:crypto"
 import { readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import type { Connection, OptimizeStats, Table } from "@lancedb/lancedb"
-import * as lancedb from "@lancedb/lancedb"
 import { loadConfig } from "./config.js"
 import { renameWithRetry } from "./fs-retry.js"
 import { isRecord } from "./guards.js"
 import { withIndexWriteLock } from "./index-write-lock.js"
 import { operationSignal } from "./operation.js"
 import { ensurePrivateDirectory, hardenPrivateFile } from "./permissions.js"
-import { activeIndexTableName, openRowsTableByName } from "./store.js"
+import { activeIndexTableName, fullTextIndexConfig, openRowsTableByName } from "./store.js"
 import type { Config, OperationOptions } from "./types.js"
 import { type AdaptiveIndexMaintenanceReport, maintainAdaptiveIndices } from "./vector-index.js"
 
@@ -206,12 +205,7 @@ export async function maintainOpenStorageTable(
           if (!plannedActions.includes("refresh-full-text-index")) {
             plannedActions.push("refresh-full-text-index")
           }
-          const coverage = await fullTextIndexCoverage(table, before.totalRows)
-          if (!coverage.complete) {
-            throw new Error(
-              `Position-free FTS rebuild left ${coverage.unindexedRows} unindexed row(s).`,
-            )
-          }
+          assertCompleteFullTextIndex(await fullTextIndexCoverage(table, before.totalRows))
           optimizeStats = await table.optimize(optimizeOptions)
           optimized = true
           completedActions.push("compact-fragments", "prune-old-versions")
@@ -321,7 +315,7 @@ async function inspectTableHealth(table: Table): Promise<TableHealth> {
 
 async function replaceFullTextIndex(table: Table, withPosition: boolean): Promise<void> {
   await table.createIndex("searchText", {
-    config: lancedb.Index.fts({ asciiFolding: true, lowercase: true, withPosition }),
+    config: fullTextIndexConfig(withPosition),
     replace: true,
   })
 }
@@ -333,6 +327,12 @@ function isPositionalFtsCompactionError(error: unknown): boolean {
     detail.includes("exceeds length of values") &&
     detail.includes("logical/list.rs")
   )
+}
+
+function assertCompleteFullTextIndex(coverage: StorageMaintenanceReport["fullTextIndex"]): void {
+  if (!coverage.complete) {
+    throw new Error(`Position-free FTS rebuild left ${coverage.unindexedRows} unindexed row(s).`)
+  }
 }
 
 async function fullTextIndexCoverage(

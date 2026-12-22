@@ -353,12 +353,13 @@ describe("landing public contract", () => {
     expect(navbarSource).toContain('t("nav_deploy")')
     expect(en.deploy_text).toContain("Forward deployed engineers")
     expect(fr.deploy_text).toContain("forward deployed engineers")
-    for (const source of [rootReadmeSource, coreReadmeSource, llmsSource, aiSource]) {
+    for (const source of [rootReadmeSource, llmsSource, aiSource]) {
       expect(source).toContain("docs/server-deployment.md")
-    }
-    for (const source of [rootReadmeSource, coreReadmeSource, llmsSource, aiSource]) {
       expect(source).toContain("docs/python.md")
     }
+    // The npm README links to the guides on the site, which npm readers reach directly.
+    expect(coreReadmeSource).toContain("https://ragmir.com/docs/server-deployment/")
+    expect(coreReadmeSource).toContain("https://ragmir.com/docs/python/")
     expect(PROJECT_LINKS.pythonGuide).toBe("/docs/python/")
   })
 

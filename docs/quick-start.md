@@ -87,4 +87,6 @@ Never commit private corpus files, .ragmir state, models, or secrets. Treat retr
 <!-- ragmir-setup-prompt:end -->
 
 See [configuration](./configuration.md), [agent integration](./agent-integration.md), and
-[migration](./migration.md) for existing installations.
+[migration](./migration.md) for existing installations. The
+[local RAG tutorial](https://ragmir.com/local-rag/) builds a first base step by step with a local
+model.

@@ -2,14 +2,13 @@ import { randomUUID } from "node:crypto"
 import { readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import type { Connection, OptimizeStats, Table } from "@lancedb/lancedb"
-import * as lancedb from "@lancedb/lancedb"
 import { loadConfig } from "./config.js"
 import { renameWithRetry } from "./fs-retry.js"
 import { isRecord } from "./guards.js"
 import { withIndexWriteLock } from "./index-write-lock.js"
 import { operationSignal } from "./operation.js"
 import { ensurePrivateDirectory, hardenPrivateFile } from "./permissions.js"
-import { activeIndexTableName, openRowsTableByName } from "./store.js"
+import { activeIndexTableName, fullTextIndexConfig, openRowsTableByName } from "./store.js"
 import type { Config, OperationOptions } from "./types.js"
 import { type AdaptiveIndexMaintenanceReport, maintainAdaptiveIndices } from "./vector-index.js"
 
@@ -316,7 +315,7 @@ async function inspectTableHealth(table: Table): Promise<TableHealth> {
 
 async function replaceFullTextIndex(table: Table, withPosition: boolean): Promise<void> {
   await table.createIndex("searchText", {
-    config: lancedb.Index.fts({ asciiFolding: true, lowercase: true, withPosition }),
+    config: fullTextIndexConfig(withPosition),
     replace: true,
   })
 }

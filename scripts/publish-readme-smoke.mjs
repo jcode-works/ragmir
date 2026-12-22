@@ -1,13 +1,24 @@
 import assert from "node:assert/strict"
-import { spawn } from "node:child_process"
+import { execFile, spawn } from "node:child_process"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { createServer } from "node:http"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { promisify } from "node:util"
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const { packageManager } = JSON.parse(await readFile(path.join(repoRoot, "package.json"), "utf8"))
+// The README metadata depends on the pnpm release, so the publish must run the pinned one. pnpm 12
+// resolves a declared packageManager from the registry, which the isolated registry below does not
+// serve, so the fixture declares none and the running pnpm is checked against the pin instead.
+const pinnedPnpm = /^pnpm@(\d+\.\d+\.\d+)/u.exec(packageManager)?.[1]
+assert(pinnedPnpm, `package.json must pin pnpm in packageManager, found ${packageManager}`)
+const { stdout: runningPnpm } = await promisify(execFile)("pnpm", ["--version"], {
+  cwd: os.tmpdir(),
+  shell: process.platform === "win32",
+})
+assert.equal(runningPnpm.trim(), pinnedPnpm, "The README smoke must run the pinned pnpm release")
 const readme = await readFile(path.join(repoRoot, "packages/ragmir-core/README.md"), "utf8")
 const fixture = await mkdtemp(path.join(os.tmpdir(), "ragmir-publish-readme-"))
 let publishedManifest
@@ -38,7 +49,7 @@ try {
   const authFile = path.join(fixture, ".npmrc")
   await writeFile(
     path.join(fixture, "package.json"),
-    JSON.stringify({ name: "ragmir-readme-smoke", version: "0.0.0", packageManager }),
+    JSON.stringify({ name: "ragmir-readme-smoke", version: "0.0.0" }),
   )
   await writeFile(path.join(fixture, "README.md"), readme)
   await writeFile(authFile, `//127.0.0.1:${address.port}/:_authToken=local-readme-test\n`)

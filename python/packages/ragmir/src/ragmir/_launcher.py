@@ -45,6 +45,15 @@ class Launcher:
         image = rest[-1]
         return [docker, *rest[:-1], *flags, image, *args]
 
+    def environment(self, base: Mapping[str, str]) -> dict[str, str]:
+        """The environment to run ``rgr`` with: ``base``, plus what this launcher needs."""
+        env = dict(base)
+        if self.kind == "npx":
+            # npx installs Ragmir on first use. Ragmir never uses the CUDA provider that ONNX
+            # Runtime's install script, a dependency of LanceDB, downloads on Linux x64.
+            env.setdefault("ONNXRUNTIME_NODE_INSTALL", "skip")
+        return env
+
 
 def npm_package_spec() -> str:
     """The npm release this package launches: its own version, or the latest in development."""

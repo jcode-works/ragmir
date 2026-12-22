@@ -39,8 +39,9 @@ lives in `mise.toml`; published packages need Node.js 22.12 or later. Generated 
 ## Repository map
 
 - `packages/ragmir-core`: `@jcode.labs/ragmir`, the `rgr` CLI, TypeScript library, MCP server,
-  LangChain.js integration, and the primary retrieval skill. Transformers is an optional peer;
-  the default `local-hash` path installs and runs without it.
+  LangChain.js integration, and the primary retrieval skill. Transformers is an optional peer
+  that LanceDB also installs as an optional dependency; the default `local-hash` path never loads
+  it.
 - `packages/ragmir-landing`: the self-contained, telemetry-free Astro site.
 - `python/`: the `ragmir`, `langchain-ragmir`, and `llama-index-retrievers-ragmir` PyPI packages,
   which drive the Core MCP server.

@@ -75,6 +75,23 @@ def test_global_rgr_then_pinned_npx(tmp_path: Path) -> None:
     assert launcher.command("doctor") == [str(rgr), "doctor"]
 
 
+def test_npx_skips_the_onnx_runtime_cuda_download(tmp_path: Path) -> None:
+    bin_dir = tmp_path / "bin"
+    _executable(bin_dir, "node")
+    _executable(bin_dir, "npx")
+    launcher = resolve_launcher(tmp_path, environ=_env(bin_dir))
+
+    assert launcher.kind == "npx"
+    assert launcher.environment({"PATH": "/bin"}) == {
+        "PATH": "/bin",
+        "ONNXRUNTIME_NODE_INSTALL": "skip",
+    }
+    assert launcher.environment({"ONNXRUNTIME_NODE_INSTALL": "1"}) == {
+        "ONNXRUNTIME_NODE_INSTALL": "1"
+    }
+    assert resolve_launcher(tmp_path, "rgr", environ={}).environment({"A": "1"}) == {"A": "1"}
+
+
 def test_docker_mounts_the_project_and_keeps_stdin_for_mcp(tmp_path: Path) -> None:
     docker = _executable(tmp_path / "bin", "docker")
     launcher = resolve_launcher(tmp_path, environ=_env(tmp_path / "bin"))

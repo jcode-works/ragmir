@@ -306,7 +306,7 @@ class AsyncRagmir:
         try:
             launcher = resolve_launcher(self.project_root, self._command)
             argv = launcher.command("serve-mcp", interactive=True)
-            env = {**os.environ, **self._env}
+            env = launcher.environment({**os.environ, **self._env})
             if launcher.kind != "docker":
                 env["RAGMIR_PROJECT_ROOT"] = str(self.project_root)
             if self._stderr is None:

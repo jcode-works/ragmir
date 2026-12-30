@@ -72,4 +72,4 @@ Read the [Python guide](https://ragmir.com/docs/python/), the
 [LangChain](https://ragmir.com/integrations/langchain/) and
 [LlamaIndex](https://ragmir.com/integrations/llamaindex/) pages, and
 [ragmir.com](https://ragmir.com). Ragmir is open source under AGPL-3.0-only, with a commercial
-license available from JCode Works.
+license available from its author, Jean-Baptiste Thery.

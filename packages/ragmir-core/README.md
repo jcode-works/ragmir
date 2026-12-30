@@ -266,5 +266,6 @@ Ragmir saves your agents time, [star the repository](https://github.com/jcode-wo
 so other teams find it.
 
 Ragmir is open source under [AGPL-3.0-only](https://github.com/jcode-works/ragmir/blob/main/LICENSE).
-JCode Works also offers a [commercial license](https://github.com/jcode-works/ragmir/blob/main/COMMERCIAL-LICENSE.md)
-for proprietary software or hosted services that the AGPL does not fit.
+Its author, Jean-Baptiste Thery, also offers a
+[commercial license](https://github.com/jcode-works/ragmir/blob/main/COMMERCIAL-LICENSE.md) for
+proprietary software or hosted services that the AGPL does not fit.

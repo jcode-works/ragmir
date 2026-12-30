@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
-authors = [{ name = "JCode Works", email = "contact@jcode.works" }]
+authors = [{ name = "Jean-Baptiste Thery", email = "contact@jcode.works" }]
 keywords = ["ragmir", "langchain", "langgraph", "retriever", "rag", "agentic-rag", "citations", "mcp"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",

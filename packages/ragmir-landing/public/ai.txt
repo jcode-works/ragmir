@@ -201,8 +201,9 @@ the documents: a laptop for the first demo, then a VPS, an on-premise server, or
   unmasked passages go: a local model, a self-hosted server (including private cloud), or a provider.
   Local indexing and self-hosting alone do not guarantee confidentiality. Control the client,
   model endpoint, access, transport, and logs; a cloud provider’s data policy applies to sent content.
-- AGPL-3.0-only from v3.0.0, with separate commercial licensing from JCode Works. Earlier releases
-  keep their original license. No accounts, activation, hosted storage, or cloud OCR.
+- AGPL-3.0-only from v3.0.0, with separate commercial licensing from its author, Jean-Baptiste
+  Thery. Earlier releases keep their original license. No accounts, activation, hosted storage, or
+  cloud OCR.
 
 ## Website
 

@@ -224,7 +224,7 @@ async function buildCycloneDxSbom() {
       timestamp: new Date().toISOString(),
       tools: [
         {
-          vendor: "JCode Works",
+          vendor: "Jean-Baptiste Thery",
           name: "Ragmir release artifacts",
           version: corePackageJson.version,
         },

@@ -15,9 +15,10 @@ A separate commercial agreement is available for organizations that want to inte
 redistribute, or operate Ragmir as part of proprietary software or a hosted service without the
 AGPL obligations applying to that use.
 
-Contact JCode Works at [contact@jcode.works](mailto:contact@jcode.works) to discuss commercial
-terms. This document describes the availability of commercial licensing. It is not itself a grant
-of commercial rights. Those rights begin only under a separate signed agreement.
+Contact Jean-Baptiste Thery, the copyright holder, at
+[contact@jcode.works](mailto:contact@jcode.works) to discuss commercial terms. This document
+describes the availability of commercial licensing. It is not itself a grant of commercial rights.
+Those rights begin only under a separate signed agreement.
 
 ## Version boundary
 
@@ -31,6 +32,6 @@ licenses. Code contributions require the rights described in
 [CONTRIBUTING.md](https://github.com/jcode-works/ragmir/blob/main/CONTRIBUTING.md) so the
 project can continue to offer both licensing paths.
 
-The AGPL license does not grant trademark rights in the Ragmir, JCode Labs, or JCode Works names or
+The AGPL license does not grant trademark rights in the Ragmir, JCode Labs, or JCODE WORKS names or
 logos. Factual references to the project are welcome, but modified or commercial offerings must
 not imply endorsement.

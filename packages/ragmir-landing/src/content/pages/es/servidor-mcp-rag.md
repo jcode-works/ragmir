@@ -56,7 +56,7 @@ Por defecto, la búsqueda devuelve como máximo tres citas compactas por pregunt
 - `sourceStatus` cuando el archivo citado cambió después de indexarse.
 
 <figure>
-  <img src="/guides/inspector-search.webp" alt="MCP Inspector 2.16.0 ejecutando ragmir_search con la pregunta en inglés &quot;How do I run Ragmir on a server without internet access?&quot;. Los resultados muestran docs/server-deployment.md:L1-L8#0 y docs/docker.md:L98-L107#5, cada uno con su ruta de encabezados, su extracto y su rango de líneas." width="1400" height="908" loading="lazy" decoding="async">
+  <img src="/guides/inspector-search.webp" srcset="/guides/inspector-search-720.webp 720w, /guides/inspector-search-1080.webp 1080w, /guides/inspector-search.webp 1400w" sizes="(min-width: 64rem) 700px, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 2.5rem)" alt="MCP Inspector 2.16.0 ejecutando ragmir_search con la pregunta en inglés &quot;How do I run Ragmir on a server without internet access?&quot;. Los resultados muestran docs/server-deployment.md:L1-L8#0 y docs/docker.md:L98-L107#5, cada uno con su ruta de encabezados, su extracto y su rango de líneas." width="1400" height="908" loading="lazy" decoding="async">
   <figcaption>Una llamada a <code>ragmir_search</code> en MCP Inspector 2.16.0, contra Ragmir 6.20.0 sirviendo una carpeta de guías en Markdown y un PDF. La llamada tardó 169 ms.</figcaption>
 </figure>
 

@@ -43,6 +43,10 @@ paths:
   names, and the no-em-dash rule before committing.
 - `public/llms.txt` and `public/ai.txt` are copies of the root `llms.txt`: edit the root file,
   never a copy.
+- Guide pictures keep a stable address in `public/guides/`. Terminals and charts are lossless WebP,
+  which no smaller copy beats. A PDF page, an application window, or a portrait also has smaller
+  WebP copies, named after their width in its `srcset`: remake them whenever the picture changes.
+  The build audit checks that every size exists.
 - The format list comes from `src/content/supported-formats.ts` and must match
   `docs/supported-formats.md`; integration cards live in `src/components/sections/integrations.astro`.
 - Check with `pnpm --filter @jcode.labs/ragmir-landing check` and

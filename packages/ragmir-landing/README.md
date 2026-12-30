@@ -51,10 +51,11 @@ Prefix each command with `pnpm --filter @jcode.labs/ragmir-landing`. The reposit
 The SEO audit (`scripts/audit-seo-build.mjs`) fails the build when a page loses its self canonical,
 its `lang`, or its matching Open Graph and JSON-LD language, when the translations of a page stop
 listing the same hreflang set with `x-default`, when two pages of one language share a title or
-description, when an error page names a canonical, or when the production sitemap stops listing
-exactly the indexable pages with their alternates. The sitemap carries no `lastmod`: a build date on
-unchanged pages is a signal Google and Bing discard, so after a content change run
-`submit:indexnow --all`.
+description, when a link or a picture reaches no built file, when an error page names a canonical,
+or when the production sitemap stops listing exactly the indexable pages with their alternates. The
+sitemap dates each long-form and docs page from its own last change, and gives the home and team
+pages no `lastmod`: a build date on unchanged pages is a signal Google and Bing discard. After a
+content change, run `submit:indexnow --all`.
 
 ## Build-time configuration
 

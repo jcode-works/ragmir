@@ -7,8 +7,10 @@ import react from "@astrojs/react"
 import sitemap from "@astrojs/sitemap"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "astro/config"
+import { codeBlockPlugin } from "./scripts/code-block-plugin.mjs"
 import { docsPagesPlugin } from "./scripts/docs-pages-plugin.mjs"
 import { noTranslateCodePlugin } from "./scripts/no-translate-code-plugin.mjs"
+import { readableCodeTransformer } from "./scripts/readable-code-transformer.mjs"
 import { tableRowHeadersPlugin } from "./scripts/table-row-headers-plugin.mjs"
 
 const siteUrl = process.env.PUBLIC_RAGMIR_LANDING_URL ?? "https://ragmir.com"
@@ -119,13 +121,18 @@ export default defineConfig({
   ],
   markdown: {
     // A dark theme whose purples, greens, and oranges stay readable on the card grey that
-    // global.css gives every code block.
+    // global.css gives every code block; the transformer lightens its dimmest colours.
     // A `prompt` fence is plain text that the code block labels and wraps.
-    shikiConfig: { theme: "tokyo-night", langAlias: { prompt: "text" } },
+    shikiConfig: {
+      theme: "tokyo-night",
+      langAlias: { prompt: "text" },
+      transformers: [readableCodeTransformer()],
+    },
     processor: satteri({
       hastPlugins: [
         docsPagesPlugin({ docsDirectory }),
         noTranslateCodePlugin(),
+        codeBlockPlugin(),
         tableRowHeadersPlugin(),
       ],
     }),

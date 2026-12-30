@@ -55,7 +55,7 @@ Search returns at most three compact citations per question by default. Each one
 - `sourceStatus` when the cited file changed after indexing.
 
 <figure>
-  <img src="/guides/inspector-search.webp" alt="MCP Inspector 2.16.0 running ragmir_search with the question &quot;How do I run Ragmir on a server without internet access?&quot;. The results list docs/server-deployment.md:L1-L8#0 and docs/docker.md:L98-L107#5, each with its heading path, excerpt, and line range." width="1400" height="908" loading="lazy" decoding="async">
+  <img src="/guides/inspector-search.webp" srcset="/guides/inspector-search-720.webp 720w, /guides/inspector-search-1080.webp 1080w, /guides/inspector-search.webp 1400w" sizes="(min-width: 64rem) 700px, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 2.5rem)" alt="MCP Inspector 2.16.0 running ragmir_search with the question &quot;How do I run Ragmir on a server without internet access?&quot;. The results list docs/server-deployment.md:L1-L8#0 and docs/docker.md:L98-L107#5, each with its heading path, excerpt, and line range." width="1400" height="908" loading="lazy" decoding="async">
   <figcaption>A <code>ragmir_search</code> call in MCP Inspector 2.16.0, against Ragmir 6.20.0 serving a folder of Markdown guides and one PDF. The call took 169 ms.</figcaption>
 </figure>
 

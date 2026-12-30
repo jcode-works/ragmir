@@ -3,9 +3,9 @@
 // one self canonical per indexable page, the same hreflang set on every translation of a page (a
 // page may exist in fewer languages; hreflang and x-default appear once it has two), the page
 // language in `lang`, Open Graph and JSON-LD that match the page, titles and descriptions unique
-// within each language, internal links that reach a built page or file, error pages without
-// canonical or alternates, and in production a sitemap listing exactly the indexable pages with the
-// same alternates as their HTML.
+// within each language, internal links that reach a built page or file, pictures whose every size
+// is a built file, error pages without canonical or alternates, and in production a sitemap listing
+// exactly the indexable pages with the same alternates as their HTML.
 
 import { readdir, readFile } from "node:fs/promises"
 import path from "node:path"
@@ -212,6 +212,11 @@ function auditPage(file, html) {
       internalLinks.push(anchor.href)
     }
   }
+  // A browser loads one size of a picture: a wrong address shows on some screens only.
+  const pictures = tags(html, "img")
+    .flatMap((image) => [image.src, ...(image.srcset ?? "").split(",")])
+    .map((source) => source?.trim().split(/\s/u)[0])
+    .filter((source) => source?.startsWith("/"))
 
   const nodes = jsonLd(html, where)
   const pageNodes = nodes.filter((node) => ["WebPage", "AboutPage"].includes(node["@type"]))
@@ -233,12 +238,22 @@ function auditPage(file, html) {
     description,
     alternates: pageAlternates,
     internalLinks,
+    pictures,
     // The day the page says it last changed, which its sitemap lastmod must repeat.
     modified: typeof article?.dateModified === "string" ? article.dateModified.slice(0, 10) : null,
   }
 }
 
-/** A root-relative link reaches a built page (a path ending in /) or a built file. */
+async function isBuiltFile(pathname) {
+  try {
+    await readFile(path.join(DIST_DIRECTORY, decodeURIComponent(pathname)))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** A root-relative link reaches a built page (a path ending in /) or file; a picture, a file. */
 async function auditInternalLinks(pages) {
   const pagePaths = new Set(pages.map((page) => new URL(page.url).pathname))
   for (const page of pages) {
@@ -248,11 +263,10 @@ async function auditInternalLinks(pages) {
         check(pagePaths.has(target), `${page.url}: link ${href} reaches no built page`)
         continue
       }
-      try {
-        await readFile(path.join(DIST_DIRECTORY, decodeURIComponent(target)))
-      } catch {
-        failures.push(`${page.url}: link ${href} reaches no built file`)
-      }
+      check(await isBuiltFile(target), `${page.url}: link ${href} reaches no built file`)
+    }
+    for (const source of new Set(page.pictures)) {
+      check(await isBuiltFile(source), `${page.url}: picture ${source} is not a built file`)
     }
   }
 }

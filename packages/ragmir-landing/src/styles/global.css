@@ -996,7 +996,7 @@ header[data-hidden] .logo-text {
   margin-block: 2.5rem;
 }
 
-/* The copy button that `ArticleCodeCopy` adds to each code block. */
+/* The frame that `code-block-plugin.mjs` gives each code block, with its copy button. */
 .prose-article [data-code-block] {
   position: relative;
 }

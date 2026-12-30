@@ -67,7 +67,7 @@ chart never share a passage.
   source lines. Its coordinates are not byte offsets into the binary file.
 
 <figure>
-  <img src="/guides/citations-pdf-page.webp" alt="Page 25 of NIST SP 800-63B-4, section 3.1.1.2 Password Verifiers, with requirement 6 highlighted: verifiers and CSPs shall not require subscribers to change passwords periodically." width="1536" height="1342" loading="lazy" decoding="async">
+  <img src="/guides/citations-pdf-page.webp" srcset="/guides/citations-pdf-page-720.webp 720w, /guides/citations-pdf-page-1080.webp 1080w, /guides/citations-pdf-page.webp 1536w" sizes="(min-width: 64rem) 700px, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 2.5rem)" alt="Page 25 of NIST SP 800-63B-4, section 3.1.1.2 Password Verifiers, with requirement 6 highlighted: verifiers and CSPs shall not require subscribers to change passwords periodically." width="1536" height="1342" loading="lazy" decoding="async">
   <figcaption>The passage that <code>specs/nist-sp-800-63b-4.pdf:p25#56</code> cites, highlighted here on its page. <code>p25</code> counts the pages of the file: the page itself prints the number 14.</figcaption>
 </figure>
 

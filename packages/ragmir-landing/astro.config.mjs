@@ -11,6 +11,7 @@ import { codeBlockPlugin } from "./scripts/code-block-plugin.mjs"
 import { docsPagesPlugin } from "./scripts/docs-pages-plugin.mjs"
 import { noTranslateCodePlugin } from "./scripts/no-translate-code-plugin.mjs"
 import { readableCodeTransformer } from "./scripts/readable-code-transformer.mjs"
+import { scrollRowsPlugin } from "./scripts/scroll-rows-plugin.mjs"
 import { tableRowHeadersPlugin } from "./scripts/table-row-headers-plugin.mjs"
 
 const siteUrl = process.env.PUBLIC_RAGMIR_LANDING_URL ?? "https://ragmir.com"
@@ -133,6 +134,7 @@ export default defineConfig({
         docsPagesPlugin({ docsDirectory }),
         noTranslateCodePlugin(),
         codeBlockPlugin(),
+        scrollRowsPlugin(),
         tableRowHeadersPlugin(),
       ],
     }),

@@ -92,3 +92,9 @@ const projectLinks = localizeProjectLinks((path) => localizedHref(path, locale, 
     />
   </AnimatedBackdrop>
 </Layout>
+
+<script>
+  import { initScrollRows } from "./scroll-row-focus"
+
+  document.addEventListener("astro:page-load", initScrollRows)
+</script>

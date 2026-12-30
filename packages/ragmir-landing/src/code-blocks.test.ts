@@ -8,14 +8,21 @@ import {
   MINIMUM_CONTRAST,
   readableCodeTransformer,
 } from "../scripts/readable-code-transformer.mjs"
+import { scrollRowsPlugin } from "../scripts/scroll-rows-plugin.mjs"
 
 const SAMPLE = `\`\`\`bash
 # A comment, the theme's dimmest colour
 npx rgr search "password rotation" --top-k 3
-\`\`\``
+\`\`\`
+
+| Command | Result |
+| --- | --- |
+| \`rgr audit\` | A report |`
 
 async function render(transformers: ReturnType<typeof readableCodeTransformer>[]) {
-  const renderer = await satteri({ hastPlugins: [codeBlockPlugin()] }).createRenderer({
+  const renderer = await satteri({
+    hastPlugins: [codeBlockPlugin(), scrollRowsPlugin()],
+  }).createRenderer({
     syntaxHighlight: "shiki",
     shikiConfig: { theme: "tokyo-night", themes: {}, langs: [], langAlias: {}, transformers },
   })
@@ -30,8 +37,20 @@ function colors(html: string) {
 describe("code blocks", () => {
   it("should come framed, with an empty slot for the copy button after the code", async () => {
     expect(await render([])).toMatch(
-      /^<div data-code-block=""><pre\b.*<\/pre><div class="code-copy-slot"><\/div><\/div>$/su,
+      /^<div data-code-block=""><pre\b.*<\/pre><div class="code-copy-slot"><\/div><\/div>\n/su,
     )
+  })
+
+  it("should make tab stops of what scrolls sideways: the code itself and the table", async () => {
+    const html = await render([])
+    const stops = [...html.matchAll(/<(\w+)\b[^>]*\btabindex="0"[^>]*>/gu)].map(([tag, name]) => [
+      name,
+      tag.includes("data-scroll-row"),
+    ])
+    expect(stops).toEqual([
+      ["code", true],
+      ["table", true],
+    ])
   })
 
   it("should measure contrast as WCAG does", () => {

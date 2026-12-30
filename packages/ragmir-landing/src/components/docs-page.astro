@@ -113,7 +113,7 @@ const pagerClass =
     <div class:list={["docs-layout", hasContents && "docs-layout-toc"]}>
       <!-- The panel starts level with the breadcrumb, stays there, and runs to a gap above the
            bottom of the window. -->
-      <aside class="max-lg:hidden">
+      <div class="max-lg:hidden">
         <div class="sticky top-28 flex h-[calc(100dvh-8rem)] flex-col overflow-hidden rounded-2xl bg-card">
           <ArticleNav
             class="min-h-0 flex-1"
@@ -123,7 +123,7 @@ const pagerClass =
             variant="panel"
           />
         </div>
-      </aside>
+      </div>
 
       <main id="main-content" class="min-w-0">
         <Breadcrumbs crumbs={breadcrumbs} label={t("article_breadcrumb_label")} />

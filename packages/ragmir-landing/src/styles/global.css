@@ -850,6 +850,9 @@ header[data-hidden] .logo-text {
 .prose-article pre > code {
   display: block;
   overflow-x: auto;
+  /* The card clips what crosses its edge: the focus ring stays inside and follows its corners. */
+  border-radius: inherit;
+  outline-offset: -2px;
   padding: 1rem 1.25rem 1.1rem;
 }
 

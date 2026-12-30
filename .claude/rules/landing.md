@@ -29,6 +29,8 @@ paths:
 - Search results show a title whole up to about 65 Latin letters and a description up to about 165,
   and a Chinese character takes the room of 2.2 letters: a Chinese description holds about 75
   characters. The build audit checks both on every page; put what matters first, never pad.
+- A passage left in English on a translated page, such as a quote or a card to the docs, carries
+  `lang="en"`, so a screen reader pronounces it right.
 - The docs use their own layout, `src/components/docs-page.astro`, rather than Starlight, which
   would take over their routes, the Markdown pipeline, and the navigation bar they share with the
   rest of the site.

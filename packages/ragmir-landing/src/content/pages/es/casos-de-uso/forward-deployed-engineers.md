@@ -7,7 +7,7 @@ section: use-case
 setup: agents
 translationKey: "use-cases/forward-deployed-engineers"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2027-01-01
 related: ["self-hosted-rag", "air-gapped-rag", "rag-citations", "local-rag"]
 ---
 
@@ -159,8 +159,9 @@ El mismo comando `rgr evaluate` controla la CI después de `rgr ingest`.
   informes de evaluación favorecen la trazabilidad. Por sí solos no hacen que un sistema cumpla con el
   RGPD ni con la Ley de IA de la UE, y nada de esto es asesoramiento jurídico.
 
-Ragmir es de código abierto bajo AGPL-3.0-only. JCode Works ofrece además una licencia comercial para
-los usos que la AGPL no cubre, como integrar Ragmir en software propietario o en un servicio alojado.
+Ragmir es de código abierto bajo AGPL-3.0-only. Su autor, Jean-Baptiste Thery, ofrece además una
+licencia comercial para los usos que la AGPL no cubre, como integrar Ragmir en software propietario
+o en un servicio alojado.
 
 ## Próximos pasos
 

@@ -13,6 +13,7 @@ export const PAGE_SECTIONS = [
   "case-study",
   "benchmark",
   "hub",
+  "legal",
 ] as const
 
 /**

@@ -7,7 +7,7 @@ section: guide
 setup: agents
 translationKey: "mcp-rag-server"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2027-01-01
 related: ["local-vs-cloud-rag", "integrations", "integrations/claude-code", "docs/agent-integration"]
 ---
 
@@ -138,7 +138,7 @@ for Ragmir 6.20.0 only, from its documentation, so you can ask other servers the
 | Formats indexed | Which files it parses, whether scans work, and whether skipped files are reported | 900+ extensions and file names; local OCR when enabled; skips listed by `rgr audit --unsupported` |
 | Citation granularity | Whether a result names only a file, or a line, page, slide, or cell the agent can reopen | Lines, PDF pages, slides, sheet and cell ranges, EPUB spine items, exported objects |
 | Output budget | Default result count, size cap per call, and whether trimming is reported | Three compact citations, 32 KB per call (`mcpMaxOutputBytes`), 1 MiB ceiling, trimming in `_meta["ragmir/output"]` |
-| Licence | The licence of the server and any commercial option | AGPL-3.0-only; commercial license from JCode Works |
+| Licence | The licence of the server and any commercial option | AGPL-3.0-only; commercial license from its author |
 
 Then ask a question your documents do not answer. A server that returns nothing lets the agent say
 so instead of answering from the nearest passage. Ragmir's `rgr evaluate` measures this rate on

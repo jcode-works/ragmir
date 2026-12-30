@@ -7,7 +7,7 @@ section: guide
 setup: agents
 translationKey: "mcp-rag-server"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2027-01-01
 related: ["local-vs-cloud-rag", "integrations", "integrations/claude-code", "docs/agent-integration"]
 ---
 
@@ -147,7 +147,7 @@ servidores las mismas preguntas.
 | Formatos indexados | Qué archivos analiza, si funcionan los escaneos y si se informa de los archivos omitidos | Más de 900 extensiones y nombres de archivo; OCR local cuando está activado; omitidos listados por `rgr audit --unsupported` |
 | Granularidad de las citas | Si un resultado solo nombra un archivo o una línea, página, diapositiva o celda que el agente puede volver a abrir | Líneas, páginas de PDF, diapositivas, rangos de hoja y celda, elementos de lomo de EPUB, objetos exportados |
 | Presupuesto de salida | Número de resultados por defecto, límite de tamaño por llamada y si se informa del recorte | Tres citas compactas, 32 KB por llamada (`mcpMaxOutputBytes`), techo de 1 MiB, recorte en `_meta["ragmir/output"]` |
-| Licencia | La licencia del servidor y cualquier opción comercial | AGPL-3.0-only; licencia comercial de JCode Works |
+| Licencia | La licencia del servidor y cualquier opción comercial | AGPL-3.0-only; licencia comercial de su autor |
 
 Después, haz una pregunta que tus documentos no respondan. Un servidor que no devuelve nada permite
 que el agente lo diga, en lugar de responder con el pasaje más cercano. El comando `rgr evaluate` de

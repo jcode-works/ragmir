@@ -6,7 +6,11 @@ paths:
 # Landing site
 
 - The landing is a static, telemetry-free Astro site with no vendor deployment configuration and
-  no runtime calls to third parties. Keep it that way.
+  no runtime calls to third parties. Keep it that way. The legal notice says so
+  (`src/content/pages/en/legal.md` and its translations): change it in every language before the
+  site sets a cookie, stores anything but `ragmir-locale`, or loads a file from another origin.
+- JCODE WORKS LTD publishes the site; Ragmir's author and licensor is Jean-Baptiste Thery. The
+  facts of both live in `src/lib/maintainer.ts`, and the company's match its Companies House entry.
 - Interface strings live in `messages/en.json`, `fr.json`, `es.json`, and `zh.json` (Simplified
   Chinese); add each key to all four, in the same order. Long-form pages live in content
   collections: `src/content/pages/<locale>/<path>.md`, served at `/<path>/` in English and

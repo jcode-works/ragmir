@@ -7,7 +7,7 @@ section: use-case
 setup: agents
 translationKey: "use-cases/forward-deployed-engineers"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2027-01-01
 related: ["self-hosted-rag", "air-gapped-rag", "rag-citations", "local-rag"]
 ---
 
@@ -154,8 +154,9 @@ The same `rgr evaluate` command gates CI after `rgr ingest`.
   support traceability. They do not by themselves make a system compliant with GDPR or the EU AI
   Act, and none of this is legal advice.
 
-Ragmir is open source under AGPL-3.0-only. JCode Works also offers a commercial license for uses
-the AGPL does not fit, such as integrating Ragmir into proprietary software or a hosted service.
+Ragmir is open source under AGPL-3.0-only. Its author, Jean-Baptiste Thery, also offers a commercial
+license for uses the AGPL does not fit, such as integrating Ragmir into proprietary software or a
+hosted service.
 
 ## Next steps
 

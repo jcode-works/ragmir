@@ -26,7 +26,7 @@ import {
   type TranslationSelection,
   USE_CASE_TRANSLATIONS,
 } from "./lib/island-translations.js"
-import { MAINTAINER } from "./lib/maintainer.js"
+import { MAINTAINER, PUBLISHER } from "./lib/maintainer.js"
 import { FOOTER_LINK_KEYS, PROJECT_LINK_LABEL_KEYS, PROJECT_LINKS } from "./lib/project-links.js"
 import { cn } from "./lib/utils.js"
 
@@ -208,8 +208,11 @@ describe("landing public contract", () => {
   })
 
   it("should list every project link in the footer and label it in both locales", () => {
-    expect([...FOOTER_LINK_KEYS].sort()).toEqual(Object.keys(PROJECT_LINKS).sort())
+    // The last line, shared with the drawer, holds the legal notice; the columns hold the rest.
+    expect([...FOOTER_LINK_KEYS, "legal"].sort()).toEqual(Object.keys(PROJECT_LINKS).sort())
     expect(footerSource).toContain("FOOTER_SECTIONS.map")
+    expect(footerSource).toContain("legalUrl={links.legal}")
+    expect(navbarSource).toContain("legalUrl={projectLinks.legal}")
     // Links to pages of this site lead to their translation in the reader's language.
     expect(navbarSource).toContain("projectLinks[key]")
     expect(footerSource).toContain("links[key]")
@@ -492,6 +495,57 @@ describe("landing public contract", () => {
     expect(FOOTER_LINK_KEYS).toContain("license")
     expect(homePageSource).toContain("license: PROJECT_LINKS.license")
     expect(homePageSource).toContain("usageInfo: PROJECT_LINKS.commercialLicense")
+  })
+
+  it("should name the company as the site's publisher, never as Ragmir's author", () => {
+    for (const messages of [en, fr, es, zh]) {
+      expect(messages.seo_author).toBe(MAINTAINER.name)
+      expect(messages.faq_license_answer).toContain(MAINTAINER.name)
+      expect(messages.team_jcode_title).toContain(MAINTAINER.name)
+      expect(messages.team_jcode_text).toContain(PUBLISHER.legalName)
+      expect(messages.footer_published_by).toContain("{company}")
+    }
+    for (const role of ["author", "copyrightHolder", "maintainer", "publisher"]) {
+      expect(homePageSource).toContain(`${role}: { "@id": MAINTAINER["@id"] }`)
+    }
+  })
+
+  it("should give the publisher's particulars in every language of the legal notice", () => {
+    for (const file of ["en/legal", "fr/mentions-legales", "es/aviso-legal", "zh/legal"]) {
+      const notice = readFileSync(
+        fileURLToPath(new URL(`./content/pages/${file}.md`, import.meta.url)),
+        "utf8",
+      ).replace(/\s+/gu, " ")
+      for (const particular of [
+        PUBLISHER.legalName,
+        PUBLISHER.identifier.value,
+        "Pandle House, 70 Grange Road East, Wirral, CH41 5FE",
+        "contact@jcode.works",
+        "Cloudflare, Inc.",
+        "101 Townsend St, San Francisco, CA 94107",
+        "AGPL-3.0-only",
+      ]) {
+        expect(notice).toContain(particular)
+      }
+    }
+  })
+
+  it("should keep nothing in the browser but the language the legal notice mentions", () => {
+    const sourceDirectory = fileURLToPath(new URL(".", import.meta.url))
+    const writes = readdirSync(sourceDirectory, { recursive: true })
+      .map(String)
+      .filter((file) => /\.(?:astro|tsx?)$/u.test(file) && !file.endsWith(".test.ts"))
+      .flatMap((file) =>
+        Array.from(
+          readFileSync(path.join(sourceDirectory, file), "utf8").matchAll(
+            /Storage\.setItem\([^,]*|document\.cookie\s*=|indexedDB\.open/gu,
+          ),
+          (match) => match[0],
+        ),
+      )
+    expect(writes).toEqual(['Storage.setItem("ragmir-locale"'])
+    // The router writes scroll positions as a tab leaves; the layout erases them at once.
+    expect(layoutSource).toContain('key.startsWith("astro:scroll-positions:")')
   })
 
   it("should provide every localized key referenced by hero scenarios", () => {

@@ -7,7 +7,7 @@ section: guide
 setup: agents
 translationKey: "mcp-rag-server"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2027-01-01
 related: ["local-vs-cloud-rag", "integrations", "integrations/claude-code", "docs/agent-integration"]
 ---
 
@@ -116,7 +116,7 @@ Ragmir 会保留源文本而不做遮蔽，因此选择源文件时请考虑这�
 | 已索引的格式 | 它解析哪些文件，扫描件能否处理，以及被跳过的文件是否会报告 | 900 多种扩展名和文件名；启用时支持本地 OCR；被跳过的文件由 `rgr audit --unsupported` 列出 |
 | 引用粒度 | 结果只指明文件，还是指明智能体可以重新打开的行、页、幻灯片或单元格 | 行、PDF 页、幻灯片、工作表与单元格范围、EPUB 书脊条目、导出对象 |
 | 输出预算 | 默认结果数量、每次调用的大小上限，以及是否报告截断 | 三条紧凑引用，每次调用 32 KB（`mcpMaxOutputBytes`），上限 1 MiB，截断情况记录在 `_meta["ragmir/output"]` 中 |
-| 许可证 | 服务器的许可证以及任何商业授权选项 | AGPL-3.0-only；JCode Works 提供商业许可 |
+| 许可证 | 服务器的许可证以及任何商业授权选项 | AGPL-3.0-only；其作者提供商业许可 |
 
 然后，提出一个你的文档无法回答的问题。一个在这种情况下什么也不返回的服务器，会让智能体直接说明这一点，而不是根据最接近的段落作答。可用 Ragmir 的 `rgr evaluate` 在你自己的黄金数据集上测量这一比率。
 

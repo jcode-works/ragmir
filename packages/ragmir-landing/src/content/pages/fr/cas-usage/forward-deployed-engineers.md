@@ -7,7 +7,7 @@ section: use-case
 setup: agents
 translationKey: "use-cases/forward-deployed-engineers"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2027-01-01
 related: ["self-hosted-rag", "air-gapped-rag", "rag-citations", "local-rag"]
 ---
 
@@ -166,9 +166,9 @@ La même commande `rgr evaluate` contrôle la CI après `rgr ingest`.
   système conforme au RGPD ou à l’AI Act européen, et rien de tout cela ne constitue un conseil
   juridique.
 
-Ragmir est un logiciel libre sous AGPL-3.0-only. JCode Works propose aussi une licence commerciale
-pour les usages que l’AGPL ne couvre pas, comme l’intégration de Ragmir dans un logiciel propriétaire
-ou dans un service hébergé.
+Ragmir est un logiciel libre sous AGPL-3.0-only. Son auteur, Jean-Baptiste Thery, propose aussi une
+licence commerciale pour les usages que l’AGPL ne couvre pas, comme l’intégration de Ragmir dans un
+logiciel propriétaire ou dans un service hébergé.
 
 ## Étapes suivantes
 

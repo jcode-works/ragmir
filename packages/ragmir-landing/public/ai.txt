@@ -219,6 +219,8 @@ the documents: a laptop for the first demo, then a VPS, an on-premise server, or
   [documentation](https://ragmir.com/docs/) is in English, rendered from the repository's docs.
 - An English page opens in the reader's browser language when that version exists; a language
   picked in the site's menu takes precedence.
+- JCODE WORKS LTD, a company registered in England and Wales, publishes the website, which sets no
+  cookie and measures no audience: see the [legal notice](https://ragmir.com/legal/).
 
 ## Guides
 

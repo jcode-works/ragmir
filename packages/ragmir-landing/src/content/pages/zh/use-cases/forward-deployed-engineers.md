@@ -7,7 +7,7 @@ section: use-case
 setup: agents
 translationKey: "use-cases/forward-deployed-engineers"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2027-01-01
 related: ["self-hosted-rag", "air-gapped-rag", "rag-citations", "local-rag"]
 ---
 
@@ -126,7 +126,7 @@ rgr preview --path <file> --json
 - **没有模型。** 生成环节交给应用所选的模型：本地模型、自托管模型，或接收所发送片段的服务商模型。
 - **不作合规声明。** 精确引用、明确的来源选择和评估报告有助于追溯。它们本身并不能使系统符合 GDPR 或欧盟《人工智能法案》，以上内容也都不构成法律建议。
 
-Ragmir 以 AGPL-3.0-only 协议开源。对于 AGPL 不适用的场景，例如将 Ragmir 集成到专有软件或托管服务中，JCode Works 还提供商业许可。
+Ragmir 以 AGPL-3.0-only 协议开源。对于 AGPL 不适用的场景，例如将 Ragmir 集成到专有软件或托管服务中，其作者 Jean-Baptiste Thery 还提供商业许可。
 
 ## 后续步骤
 

@@ -252,7 +252,7 @@
   "use_case_product_evidence": "The customer's contracts and policies, indexed on their own server.",
   "use_case_product_retrieval": "RagmirRetriever returns the exact clause with its page reference.",
   "use_case_product_result": "The app answers with the cited clause, or says the documents do not cover it.",
-  "seo_team_title": "The team behind Ragmir",
+  "seo_team_title": "Who builds Ragmir: Jean-Baptiste Thery",
   "seo_team_description": "Meet Jean-Baptiste Thery, the developer behind Ragmir, and discover our approach to open-source agentic RAG with verifiable project sources.",
   "team_eyebrow": "The team",
   "team_title": "Who builds Ragmir",

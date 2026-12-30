@@ -26,6 +26,9 @@ paths:
 - The sitemap gives a long-form page the `lastmod` of its front-matter `dateModified`, and a docs
   page the date of its last Git commit, and `scripts/audit-seo-build.mjs` checks both: set
   `dateModified` in every locale whenever a page's content changes, never for a rebuild.
+- Search results show a title whole up to about 65 Latin letters and a description up to about 165,
+  and a Chinese character takes the room of 2.2 letters: a Chinese description holds about 75
+  characters. The build audit checks both on every page; put what matters first, never pad.
 - The docs use their own layout, `src/components/docs-page.astro`, rather than Starlight, which
   would take over their routes, the Markdown pipeline, and the navigation bar they share with the
   rest of the site.

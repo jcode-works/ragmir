@@ -252,7 +252,7 @@
   "use_case_product_evidence": "客户的合同和政策，已在其自己的服务器上建立索引。",
   "use_case_product_retrieval": "RagmirRetriever 返回精确条款及其页码。",
   "use_case_product_result": "应用给出带引用的条款作答，或说明文档未涵盖该内容。",
-  "seo_team_title": "Ragmir 背后的团队",
+  "seo_team_title": "Ragmir 由谁构建：Jean-Baptiste Thery",
   "seo_team_description": "认识 Ragmir 的开发者 Jean-Baptiste Thery，了解我们基于可验证项目来源的开源智能体式 RAG 思路。",
   "team_eyebrow": "团队",
   "team_title": "Ragmir 由谁构建",

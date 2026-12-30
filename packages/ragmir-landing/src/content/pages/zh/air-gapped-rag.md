@@ -1,6 +1,6 @@
 ---
 title: "物理隔离网络中的 RAG：无出站流量的离线检索 | Ragmir"
-description: "在无法访问互联网的环境中运行 RAG：一次性预先准备 Ragmir 的 Docker 镜像或 npm 包、可选的语义模型和 OCR 引擎，默认保持零出站流量，并在离线状态下逐项验证安装结果。"
+description: "在无法访问互联网的环境中运行 RAG：一次性准备好 Ragmir 的 Docker 镜像或 npm 包、可选模型与 OCR 组件，默认保持零出站流量，并在离线状态下完成验证。"
 h1: "物理隔离 RAG：无需互联网访问即可运行检索"
 summary: "Ragmir 的默认检索不发起任何网络调用。在物理隔离网络中进行检索，只需事先准备好所需内容：Docker 镜像或 npm 包，以及可选的语义模型和 OCR 引擎。之后，索引、搜索和评估都可在断网状态下运行。"
 section: guide

@@ -24,8 +24,10 @@ export const PAGE_SECTIONS = [
 const pages = defineCollection({
   loader: glob({ base: "./src/content/pages", pattern: "**/*.md" }),
   schema: z.object({
-    title: z.string().min(20).max(70),
-    description: z.string().min(80).max(170),
+    // scripts/audit-seo-build.mjs checks how wide both are in search results: a count of characters
+    // would ask Chinese for texts twice as wide.
+    title: z.string(),
+    description: z.string(),
     h1: z.string().min(10).max(90),
     summary: z.string().min(40),
     section: z.enum(PAGE_SECTIONS),

@@ -214,7 +214,7 @@ const projectLinks = localizeProjectLinks((path) => localizedHref(path, locale, 
   structuredData={structuredData}
   skipTarget="top"
 >
-  <main class="relative min-h-screen overflow-hidden bg-background text-foreground">
+  <div class="relative min-h-screen overflow-hidden bg-background text-foreground">
     <LandingNavbar
       client:load
       alternateLocales={alternateLocales}
@@ -232,46 +232,48 @@ const projectLinks = localizeProjectLinks((path) => localizedHref(path, locale, 
       projectLinks={projectLinks}
     />
 
-    <Hero
-      benchmarksUrl={projectLinks.benchmarks}
-      translations={translations}
-      locale={locale}
-      localizedLibraryUrl={localizedLibraryUrl}
-      localizedUseCasesUrl={localizedUseCasesUrl}
-    />
-
-    <UseCases translations={translations} deepLinkUrl={deepLinkUrl("use-cases/forward-deployed-engineers")} />
-
-    <AnimatedBackdrop>
-      <Capabilities translations={translations} deepLinkUrl={deepLinkUrl("rag-citations")} />
-    </AnimatedBackdrop>
-
-    <Comparison translations={translations} deepLinkUrl={deepLinkUrl("benchmarks")} />
-
-    <AnimatedBackdrop>
-      <LibrarySection
-        client:idle
-        translations={pickTranslations(translations, LIBRARY_TRANSLATIONS)}
-      />
-    </AnimatedBackdrop>
-
-    <Integrations translations={translations} pageUrl={(path) => localizedHref(path, locale, contentPages)} />
-
-    <AnimatedBackdrop>
-      <Agents
+    <main>
+      <Hero
+        benchmarksUrl={projectLinks.benchmarks}
         translations={translations}
-        localizedIntegrationsUrl={localizedIntegrationsUrl}
-        deepLinkUrl={deepLinkUrl("local-rag")}
+        locale={locale}
+        localizedLibraryUrl={localizedLibraryUrl}
+        localizedUseCasesUrl={localizedUseCasesUrl}
       />
-    </AnimatedBackdrop>
 
-    <Deploy translations={translations} deepLinkUrl={deepLinkUrl("self-hosted-rag")} />
+      <UseCases translations={translations} deepLinkUrl={deepLinkUrl("use-cases/forward-deployed-engineers")} />
 
-    <AnimatedBackdrop>
-      <Privacy translations={translations} deepLinkUrl={deepLinkUrl("air-gapped-rag")} />
-    </AnimatedBackdrop>
+      <AnimatedBackdrop>
+        <Capabilities translations={translations} deepLinkUrl={deepLinkUrl("rag-citations")} />
+      </AnimatedBackdrop>
 
-    <Faq translations={translations} deepLinkUrl={deepLinkUrl("agentic-rag")} />
+      <Comparison translations={translations} deepLinkUrl={deepLinkUrl("benchmarks")} />
+
+      <AnimatedBackdrop>
+        <LibrarySection
+          client:idle
+          translations={pickTranslations(translations, LIBRARY_TRANSLATIONS)}
+        />
+      </AnimatedBackdrop>
+
+      <Integrations translations={translations} pageUrl={(path) => localizedHref(path, locale, contentPages)} />
+
+      <AnimatedBackdrop>
+        <Agents
+          translations={translations}
+          localizedIntegrationsUrl={localizedIntegrationsUrl}
+          deepLinkUrl={deepLinkUrl("local-rag")}
+        />
+      </AnimatedBackdrop>
+
+      <Deploy translations={translations} deepLinkUrl={deepLinkUrl("self-hosted-rag")} />
+
+      <AnimatedBackdrop>
+        <Privacy translations={translations} deepLinkUrl={deepLinkUrl("air-gapped-rag")} />
+      </AnimatedBackdrop>
+
+      <Faq translations={translations} deepLinkUrl={deepLinkUrl("agentic-rag")} />
+    </main>
 
     <AnimatedBackdrop>
       <ClosingCta translations={translations} localizedLibraryUrl={localizedLibraryUrl} />
@@ -291,5 +293,5 @@ const projectLinks = localizeProjectLinks((path) => localizedHref(path, locale, 
     />
 
     <FloatingCta client:idle href={localizedLibraryUrl} label={t("hero_primary_cta")} />
-  </main>
+  </div>
 </Layout>

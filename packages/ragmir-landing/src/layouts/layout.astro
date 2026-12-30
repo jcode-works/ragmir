@@ -21,6 +21,8 @@ interface Props {
   availableLocales?: readonly string[] | string[]
   /** Root-relative URL of each locale's version, for a page whose path differs between locales. */
   alternatePaths?: Readonly<Record<string, string>>
+  /** Root-relative URL of the page's Markdown copy, announced to agents, which read it best. */
+  markdownHref?: string
   /** Id of the element the skip link jumps to, past the navigation bar. */
   skipTarget?: string
 }
@@ -44,6 +46,7 @@ const {
   canonicalOverride,
   availableLocales = locales,
   alternatePaths,
+  markdownHref,
   skipTarget = "main-content",
 } = Astro.props
 const { t } = await useTranslations(locale)
@@ -190,6 +193,7 @@ function alternateHref(targetLocale: string): string {
     {isProduction && <link rel="sitemap" href="/sitemap-index.xml" />}
     <link rel="alternate" href="/llms.txt" type="text/plain" title="LLM instructions" />
     <link rel="alternate" href="/ai.txt" type="text/plain" title="AI instructions" />
+    {markdownHref && <link rel="alternate" href={markdownHref} type="text/markdown" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />

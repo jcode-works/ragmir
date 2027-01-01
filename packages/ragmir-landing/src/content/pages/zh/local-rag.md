@@ -1,6 +1,6 @@
 ---
 title: "本地 RAG 教程：文档、Ollama 与仅 CPU 运行 | Ragmir"
-description: "按步骤在本机搭建 RAG：用 Ragmir 在 CPU 上为文档建立索引，搜索时返回可精确核对的引用，并可交由 Ollama 模型生成答案。默认检索无需 GPU、API 密钥或向量数据库。"
+description: "按步骤搭建本地 RAG：用 Ragmir 在 CPU 上为文档建立索引，搜索时返回可精确核对的引用，并用 Ollama 模型生成答案。无需 GPU 或 API 密钥。"
 h1: "如何在自己的机器上搭建本地 RAG"
 summary: "使用 Node.js 22.12 或更高版本安装 Ragmir，在 CPU 上为文档建立索引，并通过精确引用进行搜索。默认路径无需 GPU、API 密钥或向量数据库。随后，一个简短脚本只会把你选定的段落发送给 Ollama 等本地模型。"
 section: guide

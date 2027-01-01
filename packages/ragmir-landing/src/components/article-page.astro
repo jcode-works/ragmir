@@ -86,6 +86,11 @@ const dateFormat = new Intl.DateTimeFormat(languageTag(locale), {
   dateStyle: "long",
   timeZone: "UTC",
 })
+// French writes the first of the month as an ordinal, "1er janvier", which Intl leaves out.
+const formatDate = (date: Date): string => {
+  const text = dateFormat.format(date)
+  return locale === "fr" ? text.replace(/^1 /u, "1er ") : text
+}
 const isHub = cardGroups.some((group) => group.cards.length > 0)
 const hasBody = Astro.slots.has("default")
 // Something to read before a hub's cards.
@@ -161,12 +166,12 @@ const pillClass =
             </span>
             <span>
               {t("article_published")}{" "}
-              <time datetime={datePublished.toISOString()}>{dateFormat.format(datePublished)}</time>
+              <time datetime={datePublished.toISOString()}>{formatDate(datePublished)}</time>
             </span>
             {dateModified.getTime() !== datePublished.getTime() && (
               <span>
                 {t("article_updated")}{" "}
-                <time datetime={dateModified.toISOString()}>{dateFormat.format(dateModified)}</time>
+                <time datetime={dateModified.toISOString()}>{formatDate(dateModified)}</time>
               </span>
             )}
           </p>

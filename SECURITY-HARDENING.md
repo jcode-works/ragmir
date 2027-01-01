@@ -41,9 +41,9 @@ passages and needs the same protection as the documents. See the
 
 ## Dependency advisories
 
-Checked on December 21, 2026, `pnpm audit` reports no known vulnerability in Ragmir's
-dependencies. Two advisories that some scanners still report concern versions Ragmir no longer
-uses or code paths it does not expose:
+Checked on December 30, 2026, `pnpm audit` reports no known vulnerability in Ragmir's own
+workspace. Advisories that some scanners still report concern versions Ragmir no longer uses or
+code paths it does not expose:
 
 - **CVE-2026-122146 in `fflate` 0.8.3 and earlier.** It concerns `unzipSync`, which Ragmir uses to
   read the Office, EPUB, and Figma files of the sources you select. Ragmir requires `fflate` 0.8.4,
@@ -54,6 +54,13 @@ uses or code paths it does not expose:
 - **CVE-2026-112366 in `picomatch` 4.0.7 and earlier.** GitHub withdrew its advisory. It concerned
   crafted glob patterns, and Ragmir matches only the globs of its own configuration, never MCP
   input or indexed content.
+- **Six advisories in `domutils` 4.0.2 and earlier**, among them GHSA-42h4-gpjh-8xhf and
+  GHSA-67qx-9g9r-35qr. `html-to-text` 10.0.1, its latest release, still installs `domutils` 3 in
+  your project through `htmlparser2` 10, so `npm audit` lists it. Ragmir is not exposed:
+  `html-to-text` only calls the parser's `parseDocument`, which runs none of the functions
+  concerned. Ragmir's workspace already builds and tests with the fixed `domutils` 4.1. To install
+  it in an npm project too, add
+  `"overrides": { "html-to-text": { "domutils": "^4.1.2" } }` to its `package.json`.
 
 Ragmir moves to a fixed release of each dependency as soon as one exists.
 

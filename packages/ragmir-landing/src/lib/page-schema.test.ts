@@ -32,6 +32,7 @@ describe("articleSchema", () => {
       datePublished: "2026-11-01T00:00:00.000Z",
       dateModified: "2026-11-27T00:00:00.000Z",
       author: { "@type": "Person", name: "Jean-Baptiste Thery" },
+      publisher: { "@type": "Organization", legalName: "JCODE WORKS LTD" },
       mainEntityOfPage: { "@id": "https://ragmir.com/docs/quick-start/#webpage" },
       image: ["https://ragmir.com/og/ragmir-og.png"],
     })

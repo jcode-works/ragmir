@@ -7,7 +7,7 @@ section: guide
 setup: agents
 translationKey: "mcp-rag-server"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2027-01-01
 related: ["local-vs-cloud-rag", "integrations", "integrations/claude-code", "docs/agent-integration"]
 ---
 
@@ -55,7 +55,7 @@ Search returns at most three compact citations per question by default. Each one
 - `sourceStatus` when the cited file changed after indexing.
 
 <figure>
-  <img src="/guides/inspector-search.webp" alt="MCP Inspector 2.16.0 running ragmir_search with the question &quot;How do I run Ragmir on a server without internet access?&quot;. The results list docs/server-deployment.md:L1-L8#0 and docs/docker.md:L98-L107#5, each with its heading path, excerpt, and line range." width="1400" height="908" loading="lazy" decoding="async">
+  <img src="/guides/inspector-search.webp" srcset="/guides/inspector-search-720.webp 720w, /guides/inspector-search-1080.webp 1080w, /guides/inspector-search.webp 1400w" sizes="(min-width: 64rem) 700px, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 2.5rem)" alt="MCP Inspector 2.16.0 running ragmir_search with the question &quot;How do I run Ragmir on a server without internet access?&quot;. The results list docs/server-deployment.md:L1-L8#0 and docs/docker.md:L98-L107#5, each with its heading path, excerpt, and line range." width="1400" height="908" loading="lazy" decoding="async">
   <figcaption>A <code>ragmir_search</code> call in MCP Inspector 2.16.0, against Ragmir 6.20.0 serving a folder of Markdown guides and one PDF. The call took 169 ms.</figcaption>
 </figure>
 
@@ -138,7 +138,7 @@ for Ragmir 6.20.0 only, from its documentation, so you can ask other servers the
 | Formats indexed | Which files it parses, whether scans work, and whether skipped files are reported | 900+ extensions and file names; local OCR when enabled; skips listed by `rgr audit --unsupported` |
 | Citation granularity | Whether a result names only a file, or a line, page, slide, or cell the agent can reopen | Lines, PDF pages, slides, sheet and cell ranges, EPUB spine items, exported objects |
 | Output budget | Default result count, size cap per call, and whether trimming is reported | Three compact citations, 32 KB per call (`mcpMaxOutputBytes`), 1 MiB ceiling, trimming in `_meta["ragmir/output"]` |
-| Licence | The licence of the server and any commercial option | AGPL-3.0-only; commercial license from JCode Works |
+| Licence | The licence of the server and any commercial option | AGPL-3.0-only; commercial license from its author |
 
 Then ask a question your documents do not answer. A server that returns nothing lets the agent say
 so instead of answering from the nearest passage. Ragmir's `rgr evaluate` measures this rate on

@@ -7,6 +7,8 @@ export interface ArticleCard {
   title: string
   href: string
   summary: string
+  /** The language of the title and summary where it is not the page's: the docs are in English. */
+  lang?: string
   /** The tool's mark, on the cards of the integrations hub. */
   mark?: IntegrationMarkName
 }
@@ -34,6 +36,7 @@ const { cards, cta, class: className } = Astro.props
           card.mark ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]",
         ]}
         href={card.href}
+        hreflang={card.lang}
       >
         <!-- The mark keeps the title's line height, so it centres on the first line of the title. -->
         {card.mark && (
@@ -41,8 +44,8 @@ const { cards, cta, class: className } = Astro.props
             <IntegrationMark class="size-6 text-foreground" mark={card.mark} />
           </span>
         )}
-        <span class="col-start-[-2] row-start-1 font-black text-lg leading-snug">{card.title}</span>
-        <span class="col-start-[-2] row-start-2 mt-2 text-small text-muted-foreground leading-5">{card.summary}</span>
+        <span class="col-start-[-2] row-start-1 font-black text-lg leading-snug" lang={card.lang}>{card.title}</span>
+        <span class="col-start-[-2] row-start-2 mt-2 text-small text-muted-foreground leading-5" lang={card.lang}>{card.summary}</span>
         <!-- The whole card is the link; this line only shows that it leads somewhere. -->
         <span
           aria-hidden="true"

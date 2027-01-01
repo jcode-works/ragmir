@@ -17,7 +17,7 @@ import Layout from "../../layouts/layout.astro"
 import { localizedHref } from "../../lib/content-pages"
 import { localizeProjectLinks } from "../../lib/project-links"
 import { NAVBAR_TRANSLATIONS, pickTranslations } from "../../lib/island-translations"
-import { JCODE_URL, MAINTAINER } from "../../lib/maintainer"
+import { JCODE_URL, MAINTAINER, PUBLISHER } from "../../lib/maintainer"
 
 export function getStaticPaths() {
   return locales.map((locale) => ({
@@ -71,8 +71,8 @@ const structuredData = [
     description: t("seo_team_description"),
     url: pageUrl,
     isPartOf: { "@id": "https://ragmir.com/#website" },
-    publisher: { "@id": "https://ragmir.com/#organization" },
-    mainEntity: { "@id": "https://ragmir.com/#jb-thery" },
+    publisher: { "@id": PUBLISHER["@id"] },
+    mainEntity: { "@id": MAINTAINER["@id"] },
   },
   {
     "@context": "https://schema.org",
@@ -87,7 +87,7 @@ const structuredData = [
       {
         "@type": "ListItem",
         position: 2,
-        name: t("seo_team_title"),
+        name: t("team_title"),
         item: pageUrl,
       },
     ],
@@ -99,7 +99,7 @@ const structuredData = [
     jobTitle: t("team_member_jb_subtitle"),
     description: t("team_member_jb_description"),
     image: new URL(memberImg, siteBase).href,
-    worksFor: { "@id": "https://ragmir.com/#organization" },
+    worksFor: { "@type": "Organization", ...PUBLISHER },
   },
 ]
 ---
@@ -181,7 +181,9 @@ const structuredData = [
               class="size-full object-cover"
               decoding="async"
               height="240"
+              sizes="(min-width: 48rem) 15rem, 8rem"
               src={memberImg}
+              srcset={`/team/jb-thery-256.webp 256w, /team/jb-thery-384.webp 384w, ${memberImg} 460w`}
               width="240"
             />
           </div>
@@ -217,7 +219,7 @@ const structuredData = [
             <p class="mt-4 text-muted-foreground text-sm leading-7">{t("team_mission_description_2")}</p>
           </div>
           <div class="flex flex-col rounded-xl bg-card p-6 md:p-8">
-            <h3 class="font-black text-lg leading-snug">{t("team_jcode_title")}</h3>
+            <h3 class="text-balance font-black text-lg leading-snug">{t("team_jcode_title")}</h3>
             <p class="mt-2 text-muted-foreground text-sm leading-7">{t("team_jcode_text")}</p>
             <a
               class={`${pillClass} mt-6 w-fit bg-background text-foreground hover:bg-[var(--inset-hover)] active:bg-[var(--card-press)]`}

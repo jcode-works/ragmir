@@ -2,10 +2,12 @@
 // Audits the built site the way search engines read it, after every build (deploy builds too):
 // one self canonical per indexable page, the same hreflang set on every translation of a page (a
 // page may exist in fewer languages; hreflang and x-default appear once it has two), the page
-// language in `lang`, Open Graph and JSON-LD that match the page, titles and descriptions unique
-// within each language, internal links that reach a built page or file, error pages without
-// canonical or alternates, and in production a sitemap listing exactly the indexable pages with the
-// same alternates as their HTML.
+// language in `lang`, Open Graph and JSON-LD that match the page, titles and descriptions that a
+// search result shows whole and that are unique within each language, one `main` that holds the
+// page's own content from its `h1`, internal links that reach a built page or file, pictures whose
+// every size is a built file, Markdown copies announced by their page, error pages without canonical
+// or alternates, and in production a sitemap listing exactly the indexable pages with the same
+// alternates as their HTML.
 
 import { readdir, readFile } from "node:fs/promises"
 import path from "node:path"
@@ -19,6 +21,11 @@ const DEFAULT_LOCALE = "en"
 const LANGUAGE_TAGS = { en: "en", fr: "fr", es: "es", zh: "zh-Hans" }
 const OPEN_GRAPH_LOCALES = { en: "en_US", fr: "fr_FR", es: "es_ES", zh: "zh_CN" }
 const ERROR_PAGES = ["404.html", "500.html"]
+// The room a title and a description have in search results, in Latin letters: a longer text gets
+// cut, a shorter one says too little. Google gives no figure, so these come from measuring texts in
+// the font of its results, where a Chinese character is as wide as 2.2 Latin letters.
+const SEARCH_ROOM = { title: [20, 65], description: [80, 165] }
+const FULL_WIDTH_CHARACTER = /[\p{Script=Han}\u3000-\u303f\uff01-\uff60]/gu
 // A relative href resolves under the page's own path; links must be root-relative, a fragment, a
 // query, or absolute.
 const RELATIVE_HREF = /^(?![a-z][a-z\d+.-]*:|[/#?])/iu
@@ -56,6 +63,10 @@ function tags(html, name) {
 function meta(head, key) {
   const entry = tags(head, "meta").find((tag) => tag.name === key || tag.property === key)
   return entry?.content
+}
+
+function searchWidth(text) {
+  return Math.round(text.length + 1.2 * (text.match(FULL_WIDTH_CHARACTER)?.length ?? 0))
 }
 
 function alternates(head) {
@@ -145,8 +156,14 @@ function auditPage(file, html) {
 
   check(htmlTag.lang === LANGUAGE_TAGS[locale], `${where}: lang should be ${LANGUAGE_TAGS[locale]}`)
   check(htmlTag.dir === "ltr", `${where}: dir should be ltr`)
-  check(Boolean(title), `${where}: missing title`)
-  check(Boolean(description), `${where}: missing meta description`)
+  for (const [name, text] of Object.entries({ title, description })) {
+    const [shortest, longest] = SEARCH_ROOM[name]
+    const width = searchWidth(text)
+    check(
+      width >= shortest && width <= longest,
+      `${where}: the ${name} is ${width} Latin letters wide, outside ${shortest} to ${longest}`,
+    )
+  }
   check(robots === meta(head, "googlebot"), `${where}: robots and googlebot differ`)
   check(
     /\bnoindex\b/u.test(robots) === !IS_PRODUCTION,
@@ -176,6 +193,11 @@ function auditPage(file, html) {
   )
   check((html.match(/<h1\b/gu) ?? []).length === 1, `${where}: expected exactly one h1`)
   check((html.match(/<main\b/gu) ?? []).length === 1, `${where}: expected exactly one main`)
+  const main = html.split(/<main\b[^>]*>/u)[1]?.split("</main>")[0] ?? ""
+  check(
+    /<h([1-6])\b/u.exec(main)?.[1] === "1" && !/<footer\b/u.test(main),
+    `${where}: main should hold the page's content only, from its h1, without the menu or footer`,
+  )
 
   if (pageAlternates.size === 0) {
     check(locale === DEFAULT_LOCALE, `${where}: a page in one language must be the English page`)
@@ -212,6 +234,11 @@ function auditPage(file, html) {
       internalLinks.push(anchor.href)
     }
   }
+  // A browser loads one size of a picture: a wrong address shows on some screens only.
+  const pictures = tags(html, "img")
+    .flatMap((image) => [image.src, ...(image.srcset ?? "").split(",")])
+    .map((source) => source?.trim().split(/\s/u)[0])
+    .filter((source) => source?.startsWith("/"))
 
   const nodes = jsonLd(html, where)
   const pageNodes = nodes.filter((node) => ["WebPage", "AboutPage"].includes(node["@type"]))
@@ -233,12 +260,25 @@ function auditPage(file, html) {
     description,
     alternates: pageAlternates,
     internalLinks,
+    pictures,
+    markdownCopies: tags(head, "link")
+      .filter((tag) => tag.rel === "alternate" && tag.type === "text/markdown")
+      .map((tag) => tag.href),
     // The day the page says it last changed, which its sitemap lastmod must repeat.
     modified: typeof article?.dateModified === "string" ? article.dateModified.slice(0, 10) : null,
   }
 }
 
-/** A root-relative link reaches a built page (a path ending in /) or a built file. */
+async function isBuiltFile(pathname) {
+  try {
+    await readFile(path.join(DIST_DIRECTORY, decodeURIComponent(pathname)))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** A root-relative link reaches a built page (a path ending in /) or file; a picture, a file. */
 async function auditInternalLinks(pages) {
   const pagePaths = new Set(pages.map((page) => new URL(page.url).pathname))
   for (const page of pages) {
@@ -248,13 +288,30 @@ async function auditInternalLinks(pages) {
         check(pagePaths.has(target), `${page.url}: link ${href} reaches no built page`)
         continue
       }
-      try {
-        await readFile(path.join(DIST_DIRECTORY, decodeURIComponent(target)))
-      } catch {
-        failures.push(`${page.url}: link ${href} reaches no built file`)
-      }
+      check(await isBuiltFile(target), `${page.url}: link ${href} reaches no built file`)
+    }
+    for (const source of new Set(page.pictures)) {
+      check(await isBuiltFile(source), `${page.url}: picture ${source} is not a built file`)
     }
   }
+}
+
+/** A page's Markdown copy sits beside it, `/docs/docker.md` for `/docs/docker/`: its head says so. */
+function auditMarkdownCopies(pages, files) {
+  const copies = new Set(
+    files
+      .filter((file) => file.endsWith(".md"))
+      .map((file) => `/${path.relative(DIST_DIRECTORY, file).split(path.sep).join("/")}`),
+  )
+  for (const page of pages) {
+    const copy = new URL(page.url).pathname.replace(/\/$/u, ".md")
+    const expected = copies.delete(copy) ? copy : ""
+    check(
+      page.markdownCopies.join() === expected,
+      `${page.url}: its head should announce ${expected || "no Markdown copy"}`,
+    )
+  }
+  for (const copy of copies) failures.push(`${copy}: a Markdown copy of no built page`)
 }
 
 function auditErrorPage(name, html) {
@@ -348,6 +405,7 @@ async function main() {
     }
   }
   await auditInternalLinks(pages)
+  auditMarkdownCopies(pages, files)
   const seen = new Map()
   for (const page of pages) {
     for (const [field, value] of [

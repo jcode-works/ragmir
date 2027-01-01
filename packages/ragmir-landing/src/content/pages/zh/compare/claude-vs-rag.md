@@ -1,6 +1,6 @@
 ---
 title: "Claude 或 Claude 搭配 Ragmir：何时添加本地 RAG | Ragmir"
-description: "Claude 何时能独立从你的文件中给出好答案，何时本地 Ragmir 索引会有帮助：涉及 PDF 与 Office 文件、私密文档、可核对的引用以及上下文窗口。二者的差别在于读取量、可搜索的文件，以及文档的去向。"
+description: "Claude 何时能独立从你的文件中给出好答案，何时本地 Ragmir 索引会有帮助：涉及 PDF 与 Office 文件、私密文档、可核对的引用以及上下文窗口。"
 h1: "仅用 Claude，还是 Claude 搭配 Ragmir：何时添加本地索引"
 summary: "Claude 本来就能读取你的文件：Claude Code 会用 grep 搜索代码仓库，Claude 应用中的项目则会搜索你上传的内容。当这些方式力有不逮时，Ragmir 会添加一个带精确引用的本地索引：例如代码仓库中的 PDF 与 Office 文件、必须留在你机器上的文档、需要核对的引用，以及上下文很重要的长任务。"
 section: comparison

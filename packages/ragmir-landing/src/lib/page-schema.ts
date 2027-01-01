@@ -3,7 +3,7 @@
  * article with its author and dates, and the breadcrumb trail shown above the title.
  */
 import { languageTag } from "../i18n/utils"
-import { MAINTAINER } from "./maintainer"
+import { MAINTAINER, PUBLISHER } from "./maintainer"
 
 export interface Crumb {
   name: string
@@ -39,7 +39,7 @@ export function articleSchema(input: ArticleSchemaInput): Record<string, unknown
       inLanguage: languageTag(locale),
       isPartOf: { "@id": "https://ragmir.com/#website" },
       about: { "@id": "https://ragmir.com/#source" },
-      publisher: { "@id": "https://ragmir.com/#organization" },
+      publisher: { "@id": PUBLISHER["@id"] },
       primaryImageOfPage: { "@type": "ImageObject", url: ogImageUrl, width: 2400, height: 1260 },
     },
     {
@@ -52,7 +52,7 @@ export function articleSchema(input: ArticleSchemaInput): Record<string, unknown
       datePublished: input.datePublished.toISOString(),
       dateModified: input.dateModified.toISOString(),
       author: { "@type": "Person", ...MAINTAINER },
-      publisher: { "@id": "https://ragmir.com/#organization" },
+      publisher: { "@type": "Organization", ...PUBLISHER },
       mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
       about: { "@id": "https://ragmir.com/#source" },
       image: [ogImageUrl],

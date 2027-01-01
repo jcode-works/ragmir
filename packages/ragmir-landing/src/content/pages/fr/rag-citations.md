@@ -69,7 +69,7 @@ La liste des [formats pris en charge](/docs/supported-formats/) donne chaque ext
   le fichier binaire.
 
 <figure>
-  <img src="/guides/citations-pdf-page.webp" alt="Page 25 du NIST SP 800-63B-4, section 3.1.1.2 Password Verifiers, avec l’exigence 6 surlignée : les vérificateurs et les CSP ne doivent pas exiger des abonnés qu’ils changent périodiquement leurs mots de passe." width="1536" height="1342" loading="lazy" decoding="async">
+  <img src="/guides/citations-pdf-page.webp" srcset="/guides/citations-pdf-page-720.webp 720w, /guides/citations-pdf-page-1080.webp 1080w, /guides/citations-pdf-page.webp 1536w" sizes="(min-width: 64rem) 700px, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 2.5rem)" alt="Page 25 du NIST SP 800-63B-4, section 3.1.1.2 Password Verifiers, avec l’exigence 6 surlignée : les vérificateurs et les CSP ne doivent pas exiger des abonnés qu’ils changent périodiquement leurs mots de passe." width="1536" height="1342" loading="lazy" decoding="async">
   <figcaption>Le passage cité par <code>specs/nist-sp-800-63b-4.pdf:p25#56</code>, surligné ici sur sa page. <code>p25</code> compte les pages du fichier : la page elle-même imprime le numéro 14.</figcaption>
 </figure>
 

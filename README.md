@@ -114,8 +114,8 @@ index helps.
   outside the project until you approve it with `rgr trust`. Paths and citations are the same on
   macOS, Linux, and Windows, and every release is tested on all three.
 
-Open source under [AGPL-3.0-only](./LICENSE). JCode Works also offers a
-[commercial license](./COMMERCIAL-LICENSE.md).
+Open source under [AGPL-3.0-only](./LICENSE). A [commercial license](./COMMERCIAL-LICENSE.md) is
+also available from its author.
 
 ## Features
 
@@ -618,5 +618,5 @@ and skills.
 ## License
 
 Ragmir is open source under [AGPL-3.0-only](./LICENSE). A [commercial license](./COMMERCIAL-LICENSE.md)
-is available from JCode Works for uses that the AGPL does not fit, such as integrating Ragmir into
-proprietary software or a hosted service without the AGPL obligations.
+is available from its author, Jean-Baptiste Thery, for uses that the AGPL does not fit, such as
+integrating Ragmir into proprietary software or a hosted service without the AGPL obligations.

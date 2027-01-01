@@ -26,6 +26,7 @@ export function pickTranslations(
 export const NAVBAR_TRANSLATIONS: TranslationSelection = {
   prefixes: ["nav_"],
   keys: [
+    "footer_published_by",
     "hero_github_cta",
     "hero_npm_cta",
     "hero_pypi_cta",

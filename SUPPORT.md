@@ -25,7 +25,8 @@ and searches refused after an update.
 
 ## Commercial use
 
-For commercial licensing, or for help integrating Ragmir into a product, contact JCode Works at
-[contact@jcode.works](mailto:contact@jcode.works). See [COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md).
+For commercial licensing, or for help integrating Ragmir into a product, contact Jean-Baptiste
+Thery at [contact@jcode.works](mailto:contact@jcode.works). See
+[COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md).
 
 Ragmir is maintained by one developer, so issues are answered as time allows.

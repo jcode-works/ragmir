@@ -1,6 +1,6 @@
 ---
 title: "Claude Code RAG 插件：带引用的本地检索 | Ragmir"
-description: "用 Ragmir 插件为 Claude Code 添加 RAG：安装插件，在每个项目中运行一次 /ragmir:index 建立索引；检索结果会引用到具体的代码行、PDF 页、幻灯片或单元格，索引留在你的机器上。"
+description: "用 Ragmir 插件为 Claude Code 添加 RAG：安装插件，用 /ragmir:index 为项目建立索引，检索结果会引用到具体的代码行、PDF 页、幻灯片或单元格。"
 h1: "如何为 Claude Code 添加 RAG"
 summary: "一条命令安装 Ragmir 插件，然后在每个项目中运行一次 /ragmir:index。之后 Claude Code 即可检索你的代码、规格说明、PDF 和 Office 文件，并把每段内容引用到具体的行、页、幻灯片或单元格，而索引始终保存在你的机器上。"
 section: integration

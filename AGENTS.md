@@ -11,9 +11,11 @@ Every coding agent working in this repository follows this file.
 - Keep the repository free of private documents, generated `.ragmir/` state, credentials, and
   environment files.
 - Ragmir is open source under `AGPL-3.0-only` from v3.0.0, with a separate commercial licensing
-  option from JCode Works. Keep manifests, packages, documentation, landing, and release metadata
-  aligned with that policy. Do not add activation, accounts, hosted storage, a native desktop
-  shell, or cloud-vendor integrations.
+  option from its author and copyright holder, Jean-Baptiste Thery. JCODE WORKS LTD, registered in
+  England and Wales, publishes ragmir.com and owns none of the code: name it in the site's footer,
+  legal notice, and structured data, never as the author or licensor. Keep manifests, packages,
+  documentation, landing, and release metadata aligned with that policy. Do not add activation,
+  accounts, hosted storage, a native desktop shell, or cloud-vendor integrations.
 - Do not merge an external code contribution unless the maintainer has confirmed that the
   contributor grants the rights needed for both the AGPL and the commercial licensing paths.
 - Start feature work from `staging` on `feature/*`, `fix/*`, or `chore/*`, and open pull requests

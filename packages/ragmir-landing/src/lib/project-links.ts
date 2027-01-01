@@ -31,6 +31,7 @@ export const PROJECT_LINKS = {
   agentPlugins: "/integrations/",
   langchainRetriever: "/integrations/langchain/",
   mcpGuide: "/mcp-rag-server/",
+  legal: "/legal/",
 } as const
 
 export type ProjectLinkKey = keyof typeof PROJECT_LINKS
@@ -87,6 +88,7 @@ export const PROJECT_LINK_LABEL_KEYS: Record<ProjectLinkKey, string> = {
   agentPlugins: "footer_link_agent_plugins",
   langchainRetriever: "footer_link_langchain",
   mcpGuide: "footer_link_mcp",
+  legal: "footer_link_legal",
 }
 
 /** One titled footer column: in-page anchors of the home page, then project destinations. */
@@ -145,7 +147,7 @@ export const FOOTER_SECTIONS: readonly FooterSection[] = [
   },
 ]
 
-/** Every project destination the footer shows, in column order. */
+/** Every project destination of the footer columns, in order; the last line has the legal notice. */
 export const FOOTER_LINK_KEYS: readonly ProjectLinkKey[] = FOOTER_SECTIONS.flatMap(
   (section) => section.links,
 )

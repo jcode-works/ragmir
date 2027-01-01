@@ -61,4 +61,5 @@ with a close name. Retrievers and tools over the same project share one Ragmir s
 
 Read the [Python guide](https://ragmir.com/docs/python/) and the
 [LangChain integration page](https://ragmir.com/integrations/langchain/).
-Open source under AGPL-3.0-only, with a commercial license available from JCode Works.
+Open source under AGPL-3.0-only, with a commercial license available from its author, Jean-Baptiste
+Thery.

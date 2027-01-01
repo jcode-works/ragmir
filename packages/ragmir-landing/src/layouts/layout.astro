@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions"
 import "../styles/global.css"
 import { defaultLang, getLocalizedUrl, locales, useTranslations } from "../i18n/utils"
+import { MAINTAINER } from "../lib/maintainer"
 
 interface Props {
   title?: string
@@ -20,6 +21,8 @@ interface Props {
   availableLocales?: readonly string[] | string[]
   /** Root-relative URL of each locale's version, for a page whose path differs between locales. */
   alternatePaths?: Readonly<Record<string, string>>
+  /** Root-relative URL of the page's Markdown copy, announced to agents, which read it best. */
+  markdownHref?: string
   /** Id of the element the skip link jumps to, past the navigation bar. */
   skipTarget?: string
 }
@@ -36,13 +39,14 @@ const {
   ogImage = "/og/ragmir-og.png",
   ogImageAlt = "Ragmir: agentic RAG on your infrastructure with exact citations",
   twitterCard = "summary_large_image",
-  author = "JCode Works",
+  author = MAINTAINER.name,
   keywords,
   robots: robotsProp = INDEXABLE_ROBOTS,
   structuredData,
   canonicalOverride,
   availableLocales = locales,
   alternatePaths,
+  markdownHref,
   skipTarget = "main-content",
 } = Astro.props
 const { t } = await useTranslations(locale)
@@ -189,6 +193,7 @@ function alternateHref(targetLocale: string): string {
     {isProduction && <link rel="sitemap" href="/sitemap-index.xml" />}
     <link rel="alternate" href="/llms.txt" type="text/plain" title="LLM instructions" />
     <link rel="alternate" href="/ai.txt" type="text/plain" title="AI instructions" />
+    {markdownHref && <link rel="alternate" href={markdownHref} type="text/markdown" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -247,3 +252,21 @@ function alternateHref(targetLocale: string): string {
     <slot />
   </body>
 </html>
+
+<script>
+  // Evaluated before the rest, so the router's own `pagehide` listener runs before the one below.
+  import "astro:transitions/client"
+
+  // When a tab leaves the site, the router writes the scroll positions of the pages it showed to
+  // sessionStorage. The legal notice says the browser keeps the language picked in the menu and
+  // nothing else: they go at once, and the browser finds the position again by itself.
+  addEventListener("pagehide", () => {
+    try {
+      for (const key of Object.keys(sessionStorage)) {
+        if (key.startsWith("astro:scroll-positions:")) sessionStorage.removeItem(key)
+      }
+    } catch {
+      // Storage can be off; then the router wrote nothing either.
+    }
+  })
+</script>

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "@lucide/astro"
 import { GithubIcon, NpmIcon, PypiIcon } from "../brand-icons"
 import { LanguageSelect } from "../language-select"
 import RagmirLogo from "../ragmir-logo.astro"
-import { JCODE_URL } from "../../lib/maintainer"
+import { SiteCredit } from "../site-credit"
 import {
   FOOTER_SECTIONS,
   GITHUB_URL,
@@ -29,8 +29,6 @@ const t = (key: string): string => translations[key] ?? key
 const version = import.meta.env.PUBLIC_RAGMIR_VERSION?.trim()
 const newTab = t("new_tab_label")
 const homePath = localizedHomeUrl.replace(/#.*$/u, "")
-// The build year: the site is static, and every release rebuilds it.
-const year = new Date().getUTCFullYear()
 
 const sections = FOOTER_SECTIONS.map((section) => ({
   title: t(section.titleKey),
@@ -158,17 +156,14 @@ const marqueeCopy =
       <div
         class="mx-auto mt-8 flex max-w-6xl flex-col-reverse items-center gap-4 sm:flex-row sm:justify-between"
       >
-        <p class="text-muted-foreground text-xs">
-          © {year}{" "}
-          <a
-            class="font-semibold text-foreground underline-offset-4 transition-colors hover:underline active:text-foreground/70"
-            href={JCODE_URL}
-            rel="noopener"
-            target="_blank"
-          >
-            JCode Works<span class="sr-only">{` ${newTab}`}</span>
-          </a>
-        </p>
+        <div class="text-center sm:text-start">
+          <SiteCredit
+            legalLabel={t(PROJECT_LINK_LABEL_KEYS.legal)}
+            legalUrl={links.legal}
+            newTabLabel={newTab}
+            publishedBy={t("footer_published_by")}
+          />
+        </div>
         <LanguageSelect
           client:visible
           label={t("language_label")}

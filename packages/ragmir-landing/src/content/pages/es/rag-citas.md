@@ -69,7 +69,7 @@ dos hojas o un gráfico de hoja nunca comparten un pasaje.
   archivo binario.
 
 <figure>
-  <img src="/guides/citations-pdf-page.webp" alt="Página 25 de NIST SP 800-63B-4, sección 3.1.1.2 Password Verifiers, con el requisito 6 resaltado: los verificadores y los CSP no deben exigir a los suscriptores que cambien sus contraseñas periódicamente." width="1536" height="1342" loading="lazy" decoding="async">
+  <img src="/guides/citations-pdf-page.webp" srcset="/guides/citations-pdf-page-720.webp 720w, /guides/citations-pdf-page-1080.webp 1080w, /guides/citations-pdf-page.webp 1536w" sizes="(min-width: 64rem) 700px, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 2.5rem)" alt="Página 25 de NIST SP 800-63B-4, sección 3.1.1.2 Password Verifiers, con el requisito 6 resaltado: los verificadores y los CSP no deben exigir a los suscriptores que cambien sus contraseñas periódicamente." width="1536" height="1342" loading="lazy" decoding="async">
   <figcaption>El pasaje que cita <code>specs/nist-sp-800-63b-4.pdf:p25#56</code>, resaltado aquí en su página. <code>p25</code> cuenta las páginas del archivo: la propia página imprime el número 14.</figcaption>
 </figure>
 

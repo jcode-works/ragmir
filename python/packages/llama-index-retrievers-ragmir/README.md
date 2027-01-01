@@ -40,4 +40,5 @@ LLM prompt. Nodes keep Ragmir's ranking order without a similarity score.
 
 Read the [Python guide](https://ragmir.com/docs/python/) and the
 [LlamaIndex integration page](https://ragmir.com/integrations/llamaindex/).
-Open source under AGPL-3.0-only, with a commercial license available from JCode Works.
+Open source under AGPL-3.0-only, with a commercial license available from its author, Jean-Baptiste
+Thery.

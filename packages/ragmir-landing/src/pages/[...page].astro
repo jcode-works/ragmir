@@ -73,9 +73,9 @@ const resolve = (target: string, mark?: IntegrationMarkName): ArticleCard[] => {
     const id = target.slice("docs/".length)
     const doc = docs.find((candidate) => candidate.id === id)
     const meta = DOC_PAGES[id]
-    return doc && meta
-      ? [{ title: docTitle(doc), href: `/${target}/`, summary: meta.summary, ...(mark ? { mark } : {}) }]
-      : []
+    if (!doc || !meta) return []
+    const card: ArticleCard = { title: docTitle(doc), href: `/${target}/`, summary: meta.summary }
+    return [{ ...card, ...(locale === "en" ? {} : { lang: "en" }), ...(mark ? { mark } : {}) }]
   }
   const page = findPage(target, locale, all)
   return page ? [{ ...toLink(page), ...(mark ? { mark } : {}) }] : []
@@ -117,7 +117,7 @@ const related = data.related
   privacyHref={resolve("local-vs-cloud-rag")[0]?.href ?? "/local-vs-cloud-rag/"}
   notes={data.notes}
   highlights={data.highlights}
-  articleType={data.section === "case-study" ? "Article" : "TechArticle"}
+  articleType={["case-study", "legal"].includes(data.section) ? "Article" : "TechArticle"}
   breadcrumbs={breadcrumbs}
   datePublished={data.datePublished}
   dateModified={data.dateModified}

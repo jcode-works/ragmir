@@ -40,9 +40,9 @@ Sí, cuando la evidencia por palabras clave contiene la respuesta. El proveedor 
    completo no devolvió.
 4. **La evidencia débil no devuelve nada.** `local-hash` exige evidencia léxica. No responde nada
    cuando las palabras que no aparecen en ningún lugar del índice suman la mitad del peso IDF de la
-   pregunta. Un ejemplo es «How does it sync with Pinecone?» sobre un corpus que nunca menciona
-   Pinecone. Una búsqueda cuyos cinco primeros resultados son todos débiles tampoco devuelve ningún
-   resultado.
+   pregunta. Un ejemplo es «<span lang="en">How does it sync with Pinecone?</span>» sobre un corpus
+   que nunca menciona Pinecone. Una búsqueda cuyos cinco primeros resultados son todos débiles
+   tampoco devuelve ningún resultado.
 
 Así que incluso la opción predeterminada conserva vectores. Están con hash, viven en la carpeta
 `.ragmir/` del proyecto y ningún servidor los almacena.

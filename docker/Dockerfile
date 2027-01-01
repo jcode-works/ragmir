@@ -15,7 +15,7 @@ LABEL org.opencontainers.image.title="Ragmir" \
       org.opencontainers.image.url="https://ragmir.com" \
       org.opencontainers.image.documentation="https://github.com/jcode-works/ragmir/blob/main/docs/docker.md" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
-      org.opencontainers.image.vendor="JCode Works" \
+      org.opencontainers.image.vendor="Jean-Baptiste Thery" \
       org.opencontainers.image.version="${RAGMIR_VERSION}" \
       io.modelcontextprotocol.server.name="io.github.jcode-works/ragmir"
 

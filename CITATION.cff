@@ -3,7 +3,8 @@ message: "If you use Ragmir in research or a publication, please cite it as belo
 title: "Ragmir: local retrieval with exact citations for coding agents and RAG applications"
 type: software
 authors:
-  - name: JCode Works
+  - family-names: Thery
+    given-names: Jean-Baptiste
     email: contact@jcode.works
     website: "https://jcode.works"
 repository-code: "https://github.com/jcode-works/ragmir"

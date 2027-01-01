@@ -39,8 +39,9 @@ fonctionne ainsi :
    texte n’a pas renvoyés.
 4. **Des preuves faibles ne renvoient rien.** `local-hash` exige des preuves lexicales. Il ne répond
    rien lorsque les mots introuvables dans l’index portent la moitié du poids IDF de la question.
-   Exemple : « How does it sync with Pinecone? » sur un corpus qui ne mentionne jamais Pinecone. Une
-   recherche dont les cinq premiers résultats sont tous faibles ne renvoie pas non plus de résultat.
+   Exemple : « <span lang="en">How does it sync with Pinecone?</span> » sur un corpus qui ne
+   mentionne jamais Pinecone. Une recherche dont les cinq premiers résultats sont tous faibles ne
+   renvoie pas non plus de résultat.
 
 Le chemin par défaut conserve donc tout de même des vecteurs. Ils sont hachés, ils vivent dans le
 dossier `.ragmir/` du projet, et aucun serveur ne les héberge.
@@ -108,9 +109,10 @@ pour les questions hors sujet et proches du domaine.
 
 ## Est-ce un RAG sans vecteurs ?
 
-Non, le RAG sans vecteurs est une autre idée. Le projet PageIndex le décrit comme la construction d’un
-« hierarchical tree index » pour chaque document, semblable à « a table of contents optimized for LLMs
-and agents ». Un LLM parcourt ensuite cet arbre par raisonnement, avec « no vector DBs or chunking ».
+Non, le RAG sans vecteurs est une autre idée. Le projet PageIndex le décrit comme la construction
+d’un « <span lang="en">hierarchical tree index</span> » pour chaque document, semblable à
+« <span lang="en">a table of contents optimized for LLMs and agents</span> ». Un LLM parcourt
+ensuite cet arbre par raisonnement, avec « <span lang="en">no vector DBs or chunking</span> ».
 
 Ragmir découpe les documents en fragments et conserve des vecteurs hachés ou issus d’un modèle, à côté
 d’un index de mots-clés. Il classe les passages sans demander à un modèle génératif de les choisir.

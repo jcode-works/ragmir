@@ -3,7 +3,7 @@
   "version": "1.7.7",
   "description": "Cited local retrieval for Codex: search a project's code, specs, PDFs, and Office files and get passages cited to lines, pages, slides, or cells.",
   "author": {
-    "name": "JCode Works",
+    "name": "Jean-Baptiste Thery",
     "url": "https://jcode.works"
   },
   "homepage": "https://ragmir.com",
@@ -23,7 +23,7 @@
     "displayName": "Ragmir",
     "shortDescription": "Cited local project retrieval",
     "longDescription": "Ragmir indexes your project's code, specifications, PDFs, and Office files on your machine and returns passages cited to lines, PDF pages, slides, or spreadsheet cells. Searches return nothing when the sources hold no evidence.",
-    "developerName": "JCode Works",
+    "developerName": "Jean-Baptiste Thery",
     "category": "Developer Tools",
     "websiteURL": "https://ragmir.com",
     "supportURL": "https://github.com/jcode-works/ragmir/issues",

@@ -4,7 +4,7 @@
   "version": "1.7.7",
   "description": "Cited local retrieval for Cursor: search a project's code, specs, PDFs, and Office files and get passages cited to lines, pages, slides, or cells.",
   "author": {
-    "name": "JCode Works",
+    "name": "Jean-Baptiste Thery",
     "email": "contact@jcode.works"
   },
   "homepage": "https://ragmir.com",

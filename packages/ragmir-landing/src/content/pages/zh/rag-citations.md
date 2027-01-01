@@ -1,6 +1,6 @@
 ---
 title: "RAG 引用：精确到行、页、幻灯片与单元格 | Ragmir"
-description: "可核对的 RAG 引用是什么样子：各格式的行、PDF 页、幻灯片、单元格、EPUB 书脊与章节坐标，以及 Ragmir 如何核对每个源文件。只有能够验证时，Ragmir 才会输出坐标，并可在展开时再次核对。"
+description: "可核对的 RAG 引用是什么样子：各格式的行、PDF 页、幻灯片、单元格、EPUB 书脊与章节坐标，以及 Ragmir 如何核对每个源文件。"
 h1: "带引用的 RAG：可以核对的精确来源"
 summary: "RAG 引用标明答案背后的来源段落。Ragmir 通过项目路径加上原生坐标来引用每个段落：行号、PDF 页码、幻灯片、工作表与单元格范围、EPUB 书脊条目或具名章节。只有在能够验证时，它才会输出坐标。"
 section: guide
@@ -56,7 +56,7 @@ Markdown 段落同样携带其标题路径。两个电子表格表格、两个�
 - 行坐标只出现在保留源文本结构的文本中。PDF 段落绝不会被赋予虚构的源行号。其坐标也不是二进制文件中的字节偏移量。
 
 <figure>
-  <img src="/guides/citations-pdf-page.webp" alt="NIST SP 800-63B-4 第 25 页，第 3.1.1.2 节 Password Verifiers（密码验证者）。第 6 条已高亮：验证者和 CSP 不得要求用户定期更改密码。" width="1536" height="1342" loading="lazy" decoding="async">
+  <img src="/guides/citations-pdf-page.webp" srcset="/guides/citations-pdf-page-720.webp 720w, /guides/citations-pdf-page-1080.webp 1080w, /guides/citations-pdf-page.webp 1536w" sizes="(min-width: 64rem) 700px, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 2.5rem)" alt="NIST SP 800-63B-4 第 25 页，第 3.1.1.2 节 Password Verifiers（密码验证者）。第 6 条已高亮：验证者和 CSP 不得要求用户定期更改密码。" width="1536" height="1342" loading="lazy" decoding="async">
   <figcaption>通过 <code>specs/nist-sp-800-63b-4.pdf:p25#56</code> 引用的段落，此处在其所在页面上高亮显示。<code>p25</code> 统计的是文件中的页数：该页本身印刷的页码为 14。</figcaption>
 </figure>
 

@@ -7,7 +7,7 @@ section: guide
 setup: agents
 translationKey: "mcp-rag-server"
 datePublished: 2026-11-27
-dateModified: 2026-11-27
+dateModified: 2027-01-01
 related: ["local-vs-cloud-rag", "integrations", "integrations/claude-code", "docs/agent-integration"]
 ---
 
@@ -48,7 +48,7 @@ Ragmir 的服务器从 `rgr ingest` 在项目被 Git 忽略的 `.ragmir/` 文件
 - 当被引用的文件在建立索引后发生变化时的 `sourceStatus`。
 
 <figure>
-  <img src="/guides/inspector-search.webp" alt="MCP Inspector 2.16.0 运行 ragmir_search，问题为“How do I run Ragmir on a server without internet access?”。结果列出 docs/server-deployment.md:L1-L8#0 和 docs/docker.md:L98-L107#5，每条都带有标题路径、摘录和行范围。" width="1400" height="908" loading="lazy" decoding="async">
+  <img src="/guides/inspector-search.webp" srcset="/guides/inspector-search-720.webp 720w, /guides/inspector-search-1080.webp 1080w, /guides/inspector-search.webp 1400w" sizes="(min-width: 64rem) 700px, (min-width: 48rem) calc(100vw - 4rem), calc(100vw - 2.5rem)" alt="MCP Inspector 2.16.0 运行 ragmir_search，问题为“How do I run Ragmir on a server without internet access?”。结果列出 docs/server-deployment.md:L1-L8#0 和 docs/docker.md:L98-L107#5，每条都带有标题路径、摘录和行范围。" width="1400" height="908" loading="lazy" decoding="async">
   <figcaption>在 MCP Inspector 2.16.0 中调用 <code>ragmir_search</code>，针对的是 Ragmir 6.20.0 提供的一个 Markdown 指南文件夹和一个 PDF。该调用耗时 169 ms。</figcaption>
 </figure>
 
@@ -116,7 +116,7 @@ Ragmir 会保留源文本而不做遮蔽，因此选择源文件时请考虑这�
 | 已索引的格式 | 它解析哪些文件，扫描件能否处理，以及被跳过的文件是否会报告 | 900 多种扩展名和文件名；启用时支持本地 OCR；被跳过的文件由 `rgr audit --unsupported` 列出 |
 | 引用粒度 | 结果只指明文件，还是指明智能体可以重新打开的行、页、幻灯片或单元格 | 行、PDF 页、幻灯片、工作表与单元格范围、EPUB 书脊条目、导出对象 |
 | 输出预算 | 默认结果数量、每次调用的大小上限，以及是否报告截断 | 三条紧凑引用，每次调用 32 KB（`mcpMaxOutputBytes`），上限 1 MiB，截断情况记录在 `_meta["ragmir/output"]` 中 |
-| 许可证 | 服务器的许可证以及任何商业授权选项 | AGPL-3.0-only；JCode Works 提供商业许可 |
+| 许可证 | 服务器的许可证以及任何商业授权选项 | AGPL-3.0-only；其作者提供商业许可 |
 
 然后，提出一个你的文档无法回答的问题。一个在这种情况下什么也不返回的服务器，会让智能体直接说明这一点，而不是根据最接近的段落作答。可用 Ragmir 的 `rgr evaluate` 在你自己的黄金数据集上测量这一比率。
 

@@ -1,7 +1,8 @@
 /**
- * A card row marked `data-scroll-row` scrolls sideways on phones, so it is a tab stop there and the
- * keyboard can reach the cards it hides. Laid out as a grid it scrolls nothing, so it leaves the tab
- * order. The server renders `tabindex="0"`, which keeps the row reachable without JavaScript.
+ * An element marked `data-scroll-row` scrolls sideways when it is wider than its place: a row of
+ * cards on phones, a long line of code, or a wide table. It is a tab stop there, so the keyboard can
+ * reach what it hides, and leaves the tab order where it hides nothing. The server renders
+ * `tabindex="0"`, which keeps it reachable without JavaScript.
  */
 const rows = new Set<HTMLElement>()
 let resizes: ResizeObserver | undefined

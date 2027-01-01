@@ -20,8 +20,8 @@ interface CodeBlock {
 
 /**
  * Gives each code block of an article the landing's copy button. The blocks come from Markdown,
- * so the island wraps each `pre` once it runs and renders the buttons into the wrappers; without
- * JavaScript the code stays readable and selectable.
+ * already framed by scripts/code-block-plugin.mjs, so the island only fills the frames' empty
+ * slots; without JavaScript the code stays readable and selectable.
  */
 export function ArticleCodeCopy({
   containerId,
@@ -32,24 +32,14 @@ export function ArticleCodeCopy({
   const [blocks, setBlocks] = useState<CodeBlock[]>([])
 
   useEffect(() => {
-    const container = document.getElementById(containerId)
-    if (!container) return
-    const wrapped = [...container.querySelectorAll("pre")].map((pre) => {
-      const wrapper = document.createElement("div")
-      wrapper.dataset.codeBlock = ""
-      const slot = document.createElement("div")
-      slot.className = "code-copy-slot"
-      pre.before(wrapper)
-      wrapper.append(pre, slot)
-      return { pre, wrapper, slot, code: (pre.textContent ?? "").trimEnd() }
-    })
-    setBlocks(wrapped.map(({ slot, code }) => ({ slot, code })))
-    return () => {
-      for (const { pre, wrapper } of wrapped) {
-        wrapper.before(pre)
-        wrapper.remove()
-      }
-    }
+    const frames = document.getElementById(containerId)?.querySelectorAll("[data-code-block]") ?? []
+    setBlocks(
+      [...frames].flatMap((frame) => {
+        const slot = frame.querySelector<HTMLElement>(".code-copy-slot")
+        const code = frame.querySelector("pre")?.textContent?.trimEnd()
+        return slot && code ? [{ slot, code }] : []
+      }),
+    )
   }, [containerId])
 
   return (
